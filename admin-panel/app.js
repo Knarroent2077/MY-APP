@@ -37,7 +37,9 @@ async function setup() {
     return;
   }
 
-  loginBtn.disabled = true;
+  // Keep the login control responsive while Firebase modules initialize.
+  loginBtn.disabled = false;
+  loginBtn.onclick = () => setLoginError("Подключение к Firebase ещё не завершено. Проверьте соединение и дождитесь сообщения об ошибке загрузки.");
   setLoginError("Подключаем безопасный вход…");
 
   const [{ initializeApp }, authSdk, firestoreSdk] = await Promise.all([
