@@ -157,7 +157,7 @@ fun EnglishQuestApp(){
             SegmentedButton(selected=grammar,onClick={toggle(true)},shape=SegmentedButtonDefaults.itemShape(1,2)){Text("Грамматика")}
         }
         if(showSentence) {
-            Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false){Text("← Назад к курсу")}; SentenceTrainerScreen() }
+            Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false}){Text("← Назад к курсу")}; SentenceTrainerScreen() }
         } else if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
             items(CourseContent.grammar,key={it.title}){g->
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=5.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
