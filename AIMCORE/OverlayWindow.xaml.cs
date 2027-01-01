@@ -19,7 +19,7 @@ public partial class OverlayWindow : Window
     void Draw()
     {
         if(!IsLoaded)return; DrawingCanvas.Children.Clear(); if(!settings.ShowCrosshair)return;
-        double cx=Width/2-Left, cy=Height/2-Top, sc=settings.Scale*(settings.Dynamic?1+Math.Sin(phase)*.07:1);
+        double cx=Width/2, cy=Height/2, sc=settings.Scale*(settings.Dynamic?1+Math.Sin(phase)*.07:1);
         double len=settings.Length*sc, gap=settings.Gap*sc, thick=settings.Thickness*sc;
         var col=settings.Color; col.A=(byte)(255*Math.Clamp(settings.Opacity,0,1)); var brush=new SolidColorBrush(col);
         var outline=new SolidColorBrush(Color.FromArgb((byte)(col.A*.8),0,0,0));
