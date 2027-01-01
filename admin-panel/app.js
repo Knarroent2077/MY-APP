@@ -137,7 +137,7 @@ async function setup() {
         const label = event.eventType === "app_open" ? "Открытие приложения" : "Завершение урока";
         const when = event.createdAt?.toDate?.().toLocaleString("ru-RU") ?? "только что";
         return label + (event.lessonId ? " · " + event.lessonId : "") + " — " + when;
-      }).join("\\n") : "Пока нет событий. Включи анонимную статистику в приложении и открой его.";
+      }).join("\n") : "Пока нет событий. Включи анонимную статистику в приложении и открой его.";
       const activity = document.querySelector("#activity");
       const days = Array.from({length: 7}, (_, index) => {
         const date = new Date(Date.now() - (6 - index) * 86400000);
