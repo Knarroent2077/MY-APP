@@ -85,7 +85,7 @@ fun Stat(value: String, label: String, color: Color, modifier: Modifier = Modifi
 }
 @Composable
 fun HomePage(name: String, xp: Int, done: Int, start: () -> Unit) {
- LazyColumn(Modifier.weight(1f)) {
+ LazyColumn(Modifier.fillMaxSize()) {
   item { PageHeader("Твоя английская вселенная", "Привет, $name!", "🌈") }
   item {
    Card(Modifier.fillMaxWidth().padding(horizontal = 18.dp), shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Purple)) {
@@ -118,7 +118,7 @@ fun Level(emoji: String, title: String, desc: String, level: String, accent: Col
 }
 @Composable
 fun PathPage(open: (Int) -> Unit) {
- LazyColumn(Modifier.weight(1f)) {
+ LazyColumn(Modifier.fillMaxSize()) {
   item { PageHeader("Уровни и достижения", "Твой путь", "🗺️") }
   item { Text("Проходи уроки по порядку. Каждый урок — новый маленький навык!", Modifier.padding(horizontal = 22.dp), color = Ink.copy(alpha = .7f), fontSize = 13.sp) }
   val titles = listOf("Hello! Приветствие", "My name is…", "Numbers", "Colours", "My family")
@@ -136,7 +136,7 @@ fun PathPage(open: (Int) -> Unit) {
 }
 @Composable
 fun PracticePage(open: (Int) -> Unit) {
- LazyColumn(Modifier.weight(1f)) {
+ LazyColumn(Modifier.fillMaxSize()) {
   item { PageHeader("Играй и запоминай", "Практика", "🎯") }
   val titles = listOf("🧠  Словарик", "✍️  Проверь себя", "💬  Полезные фразы", "🎨  Учимся играя")
   val desc = listOf("Повторяй полезные слова", "Короткие задания с выбором ответа", "Английский на каждый день", "Цвета, числа и простые слова")
