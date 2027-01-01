@@ -48,7 +48,7 @@ async function setup() {
     getAuth, onAuthStateChanged, GoogleAuthProvider,
     signInWithRedirect, getRedirectResult, signOut, setPersistence, browserLocalPersistence
   } = authSdk;
-  const { getFirestore, doc, getDoc } = firestoreSdk;
+  const { getFirestore, collection, query, orderBy, limit, getDocs } = firestoreSdk;
 
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
@@ -117,22 +117,43 @@ async function setup() {
         return;
       }
 
-      const snapshot = await getDoc(doc(db, "adminMetrics", "overview"));
-      if (!snapshot.exists()) {
-        updated.textContent = "Firebase подключён. Ожидаются агрегированные метрики от защищённого сервера.";
-        return;
-      }
-
-      const metrics = snapshot.data();
+      const eventsQuery = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(5000));
+      const snapshot = await getDocs(eventsQuery);
+      const events = snapshot.docs.map(item => item.data());
+      const uniqueUsers = new Set(events.map(event => event.uid).filter(Boolean));
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const activeUsers = new Set(events.filter(event => event.createdAt?.toMillis?.() >= cutoff).map(event => event.uid).filter(Boolean));
+      const completedLessons = events.filter(event => event.eventType === "lesson_completed").length;
       for (const [id, value] of [
-        ["users", metrics.totalUsers],
-        ["active", metrics.activeUsers7d],
-        ["devices", metrics.activeDevices],
-        ["lessons", metrics.completedLessons]
-      ]) {
-        document.getElementById(id).textContent = Number(value ?? 0).toLocaleString("ru-RU");
-      }
-      updated.textContent = "Обновлено: " + (metrics.updatedAt?.toDate?.().toLocaleString("ru-RU") ?? "недавно");
+        ["users", uniqueUsers.size],
+        ["active", activeUsers.size],
+        ["devices", uniqueUsers.size],
+        ["lessons", completedLessons]
+      ]) document.getElementById(id).textContent = value.toLocaleString("ru-RU");
+      const latest = events.slice(0, 8);
+      const eventBox = document.querySelector("#events");
+      eventBox.className = latest.length ? "" : "empty";
+      eventBox.textContent = latest.length ? latest.map(event => {
+        const label = event.eventType === "app_open" ? "Открытие приложения" : "Завершение урока";
+        const when = event.createdAt?.toDate?.().toLocaleString("ru-RU") ?? "только что";
+        return label + (event.lessonId ? " · " + event.lessonId : "") + " — " + when;
+      }).join("\\n") : "Пока нет событий. Включи анонимную статистику в приложении и открой его.";
+      const activity = document.querySelector("#activity");
+      const days = Array.from({length: 7}, (_, index) => {
+        const date = new Date(Date.now() - (6 - index) * 86400000);
+        return date.toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit"});
+      });
+      const counts = days.map((_, index) => {
+        const dayStart = new Date(); dayStart.setHours(0,0,0,0); dayStart.setDate(dayStart.getDate() - (6-index));
+        const dayEnd = new Date(dayStart.getTime() + 86400000);
+        return events.filter(event => {
+          const time = event.createdAt?.toMillis?.();
+          return time >= dayStart.getTime() && time < dayEnd.getTime();
+        }).length;
+      });
+      activity.className = "";
+      activity.textContent = days.map((day,index) => day + "  " + "▰".repeat(Math.min(20, counts[index])) + " " + counts[index]).join("\\n");
+      updated.textContent = "Событий загружено: " + events.length.toLocaleString("ru-RU") + (events.length === 5000 ? " (последние 5 000; выборка ограничена)" : "") + ". Обновлено: " + new Date().toLocaleString("ru-RU");
     } catch (error) {
       setDashboardError(readableAuthError(error));
     }
