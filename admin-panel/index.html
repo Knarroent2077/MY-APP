@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102f2b"><title>English Quest · Admin</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div class="brand"><div class="mark">EQ</div><div><b>English Quest</b><small>Панель администратора</small></div></div><button id="logout" class="ghost hidden">Выйти</button></header>
+    <section id="login" class="panel login"><span class="eyebrow">ЗАКРЫТЫЙ ДОСТУП</span><h1>Добро пожаловать</h1><p>Войдите в аккаунт администратора, чтобы просматривать статистику приложения.</p><button id="loginBtn" class="primary">Продолжить с Google</button><p id="loginError" class="error"></p></section>
+    <section id="dashboard" class="hidden">
+      <div class="heading"><div><span class="eyebrow">ОБЗОР</span><h1>Статистика приложения</h1><p id="updated">Данные появятся после подключения Firebase.</p></div><button id="refresh" class="ghost">Обновить</button></div>
+      <div class="cards">
+        <article class="metric"><span>Всего пользователей</span><strong id="users">—</strong><small>Зарегистрированные аккаунты</small></article>
+        <article class="metric"><span>Активные за 7 дней</span><strong id="active">—</strong><small>По событиям приложения</small></article>
+        <article class="metric"><span>Устройства</span><strong id="devices">—</strong><small>Уникальные активные устройства</small></article>
+        <article class="metric"><span>Завершённые уроки</span><strong id="lessons">—</strong><small>Суммарно</small></article>
+      </div>
+      <div class="grid"><article class="panel"><h2>Активность</h2><div id="activity" class="empty">График появится после подключения источника статистики.</div></article><article class="panel"><h2>Последние события</h2><div id="events" class="empty">Пока нет данных.</div></article></div>
+      <p class="foot">Сбор статистики должен быть включён в приложении с уведомлением пользователя. Точная геолокация не собирается.</p>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body></html>
