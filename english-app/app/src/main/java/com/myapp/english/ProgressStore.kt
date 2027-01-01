@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 data class ProgressState(
     val name:String,val xp:Int,val completed:Set<String>,val favorites:Set<String>,val reviewed:Set<String>,
-    val lastDate:String,val streak:Int,val goal:Int,val animations:Boolean,val sound:Boolean,val reviewDue:Map<String,Long>
+    val lastDate:String,val streak:Int,val goal:Int,val animations:Boolean,val sound:Boolean,val analyticsConsent:Boolean,val reviewDue:Map<String,Long>
 )
 
 class ProgressStore(context:Context) {
@@ -16,7 +16,7 @@ class ProgressStore(context:Context) {
         p.getStringSet("favorites",emptySet())?.toSet()?:emptySet(),
         p.getStringSet("reviewed",emptySet())?.toSet()?:emptySet(),
         p.getString("last_date","")?:"",p.getInt("streak",0),p.getInt("goal",10),
-        p.getBoolean("animations",true),p.getBoolean("sound",true),
+        p.getBoolean("animations",true),p.getBoolean("sound",true),p.getBoolean("analytics_consent",false),
         p.all.filterKeys{it.startsWith("due_")}.mapKeys{it.key.removePrefix("due_")}.mapValues{it.value as? Long ?: 0L}
     )
     fun saveName(v:String){p.edit().putString("name",v.trim().ifBlank{"Ученик"}).apply()}
@@ -33,6 +33,7 @@ class ProgressStore(context:Context) {
     fun goal(v:Int){p.edit().putInt("goal",v.coerceIn(5,30)).apply()}
     fun animations(v:Boolean){p.edit().putBoolean("animations",v).apply()}
     fun sound(v:Boolean){p.edit().putBoolean("sound",v).apply()}
+    fun analyticsConsent(v:Boolean){p.edit().putBoolean("analytics_consent",v).apply()}
     fun complete(id:String,today:LocalDate=LocalDate.now()){
         val old=load();val done=old.completed.toMutableSet();val fresh=done.add(id)
         val prev=runCatching{LocalDate.parse(old.lastDate)}.getOrNull()
