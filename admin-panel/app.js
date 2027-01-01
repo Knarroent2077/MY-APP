@@ -9,7 +9,7 @@ const dashboardError = document.querySelector("#dashboardError");
 const updated = document.querySelector("#updated");
 let auth;
 let db;
-let currentUser;
+let currentUser;\nlet refreshTimer = null;
 
 const show = (element, visible) => element.classList.toggle("hidden", !visible);
 const setLoginError = message => { errorBox.textContent = message || ""; };
@@ -97,7 +97,7 @@ async function setup() {
     show(dashboard, !!user);
     show(logoutBtn, !!user);
     setDashboardError("");
-    if (user) await loadMetrics();
+    if (user) { await loadMetrics(); refreshTimer = setInterval(() => { if (currentUser) loadMetrics(); }, 30000); }
   }, error => {
     show(login, true);
     show(dashboard, false);
