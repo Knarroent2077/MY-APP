@@ -145,7 +145,7 @@ fun EnglishQuestApp(){
 
 @Composable private fun LearnScreen(p:ProgressState,grammar:Boolean,toggle:(Boolean)->Unit,open:(Lesson)->Unit,back:()->Unit){
     var showSentence by remember { mutableStateOf(false) }
-    var showAlphabet by remember { mutableStateOf(false) }
+    var showAlphabet by remember { mutableStateOf(true) }
     BackHandler(enabled=showSentence){ showSentence=false }
     Column(Modifier.fillMaxSize()){
         Header("Курс от нуля до C1","Обучение","🧭",back)
