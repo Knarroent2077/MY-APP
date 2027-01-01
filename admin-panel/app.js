@@ -143,7 +143,7 @@ async function setup() {
         const label = event.eventType === "progress_sync" ? "Отправка статистики" : event.eventType === "app_open" ? "Открытие приложения" : event.eventType === "lesson_completed" ? "Завершение урока" : "Событие";
         const when = event.createdAt?.toDate?.().toLocaleString("ru-RU") ?? "только что";
         return label + (event.lessonId ? " · " + event.lessonId : "") + (Number.isInteger(event.completedCount) ? " · завершено уроков: " + event.completedCount : "") + " — " + when;
-      }).join("\n") : "Пока нет событий. Включи анонимную статистику в приложении и открой его.";
+      }).join("\n") : "Пока нет отправок. В приложении открой Настройки, разреши анонимную статистику и нажми «Отправить статистику сейчас».";
 
       const dayStarts = Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return d;});
       const dayCounts = dayStarts.map(day=>events.filter(event=>{const time=event.createdAt?.toMillis?.();return time>=day.getTime()&&time<day.getTime()+86400000;}).length);
