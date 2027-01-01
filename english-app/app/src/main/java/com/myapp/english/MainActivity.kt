@@ -1,6 +1,8 @@
 package com.myapp.english
 
 import android.os.Bundle
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
@@ -9,6 +11,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -16,6 +20,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -30,6 +35,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -275,11 +282,31 @@ fun EnglishQuestApp(){
 }
 
 @Composable private fun ProfileScreen(p:ProgressState,save:(String)->Unit,settings:()->Unit,back:()->Unit){
+    val context=LocalContext.current
     var name by remember(p.name){mutableStateOf(p.name)}
+    var savedAvatar by remember { mutableStateOf(runCatching { BitmapFactory.decodeFile(context.getFileStreamPath("english_quest_avatar.png").absolutePath) }.getOrNull()) }
+    var pendingAvatar by remember { mutableStateOf<Bitmap?>(null) }
+    val cameraLauncher=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){ bitmap -> pendingAvatar=bitmap }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=15.dp)){
         item{Header("Твои результаты","Профиль","🏆",back)}
         item{
             Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){
+                Column(Modifier.fillMaxWidth().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                    Text("Фото профиля",color=Ink,fontWeight=FontWeight.Bold)
+                    val shownAvatar=pendingAvatar ?: savedAvatar
+                    if(shownAvatar!=null) Image(bitmap=shownAvatar.asImageBitmap(),contentDescription="Предпросмотр аватарки",modifier=Modifier.size(112.dp).padding(5.dp),contentScale=ContentScale.Crop)
+                    else Box(Modifier.size(92.dp).background(Mint,CircleShape),contentAlignment=Alignment.Center){Icon(Icons.Rounded.Person,null,tint=Green,modifier=Modifier.size(48.dp))}
+                    Text("Фото остаётся только на этом устройстве и не отправляется в админ-панель.",color=Ink.copy(alpha=.6f),fontSize=10.sp)
+                    OutlinedButton(onClick={cameraLauncher.launch(null)},Modifier.fillMaxWidth().padding(top=8.dp)){Text(if(pendingAvatar==null)"Открыть камеру" else "Сделать другое фото")}
+                    if(pendingAvatar!=null) Button(onClick={
+                        runCatching { context.openFileOutput("english_quest_avatar.png",0).use { pendingAvatar!!.compress(Bitmap.CompressFormat.PNG,100,it) }; savedAvatar=pendingAvatar; pendingAvatar=null }
+                            .onFailure { Toast.makeText(context,"Не удалось сохранить фото на устройстве.",Toast.LENGTH_LONG).show() }
+                    },Modifier.fillMaxWidth()){Text("Сохранить аватарку")}
+                }
+            }
+        }
+        item{
+            Card(Modifier.fillMaxWidth().padding(horizontal=15.dp, vertical=8.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){
                 Column(Modifier.padding(16.dp)){
                     Text("Твоё имя",color=Ink,fontWeight=FontWeight.Bold)
                     OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),singleLine=true)
