@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 data class ProgressState(
     val name:String,val xp:Int,val completed:Set<String>,val favorites:Set<String>,val reviewed:Set<String>,
-    val lastDate:String,val streak:Int,val goal:Int,val animations:Boolean,val sound:Boolean
+    val lastDate:String,val streak:Int,val goal:Int,val animations:Boolean,val sound:Boolean,val reviewDue:Map<String,Long>
 )
 
 class ProgressStore(context:Context) {
@@ -16,11 +16,20 @@ class ProgressStore(context:Context) {
         p.getStringSet("favorites",emptySet())?.toSet()?:emptySet(),
         p.getStringSet("reviewed",emptySet())?.toSet()?:emptySet(),
         p.getString("last_date","")?:"",p.getInt("streak",0),p.getInt("goal",10),
-        p.getBoolean("animations",true),p.getBoolean("sound",true)
+        p.getBoolean("animations",true),p.getBoolean("sound",true),
+        p.all.filterKeys{it.startsWith("due_")}.mapKeys{it.key.removePrefix("due_")}.mapValues{it.value as? Long ?: 0L}
     )
     fun saveName(v:String){p.edit().putString("name",v.trim().ifBlank{"Ученик"}).apply()}
     fun favorite(id:String){val s=load().favorites.toMutableSet();if(!s.add(id))s.remove(id);p.edit().putStringSet("favorites",s).apply()}
-    fun reviewed(id:String){val s=load().reviewed.toMutableSet().apply{add(id)};p.edit().putStringSet("reviewed",s).apply()}
+    fun reviewed(id:String,knew:Boolean=true){
+        val stageKey="stage_"+id
+        val oldStage=p.getInt(stageKey,0)
+        val stage=if(knew)(oldStage+1).coerceAtMost(4) else 0
+        val days=listOf(1L,3L,7L,14L,30L)[stage]
+        val due=System.currentTimeMillis()+days*24L*60L*60L*1000L
+        val s=load().reviewed.toMutableSet().apply{add(id)}
+        p.edit().putStringSet("reviewed",s).putInt(stageKey,stage).putLong("due_"+id,due).apply()
+    }
     fun goal(v:Int){p.edit().putInt("goal",v.coerceIn(5,30)).apply()}
     fun animations(v:Boolean){p.edit().putBoolean("animations",v).apply()}
     fun sound(v:Boolean){p.edit().putBoolean("sound",v).apply()}
