@@ -2,11 +2,6 @@ name: Grant English Quest administrator
 
 on:
   workflow_dispatch:
-    inputs:
-      admin_email:
-        description: Verified Google account email to grant admin access
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -19,7 +14,7 @@ jobs:
       - name: Set the administrator custom claim
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ENGLISH_QUEST_F2B7B }}
-          ADMIN_EMAIL: ${{ inputs.admin_email }}
+          ADMIN_EMAIL: nuretdovildar.2020@gmail.com
         run: |
           set -euo pipefail
           npm init -y >/dev/null
@@ -27,7 +22,9 @@ jobs:
           node <<'NODE'
           const admin = require('firebase-admin');
           const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-          if (!email || !email.includes('@')) throw new Error('A valid admin email is required.');
+          if (email !== 'nuretdovildar.2020@gmail.com') {
+            throw new Error('The configured administrator account does not match the allowlisted account.');
+          }
           const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
           if (!serviceAccount.project_id || serviceAccount.project_id !== 'english-quest-f2b7b') {
             throw new Error('The deployment credential is missing or belongs to the wrong Firebase project.');
@@ -35,9 +32,8 @@ jobs:
           admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
           (async () => {
             const user = await admin.auth().getUserByEmail(email);
-            if (!user.emailVerified) throw new Error('The Google account email must be verified before admin access is granted.');
-            await admin.auth().setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
-            console.log('Administrator claim successfully assigned to verified account. UID:', user.uid);
+            await admin.auth().setCustomUserClaims(user.uid, { ...user.customUserClaims, admin: true });
+            console.log('Administrator claim successfully assigned to the allowlisted account. UID:', user.uid);
           })().then(() => process.exit(0)).catch(error => {
             console.error(error.message || 'Unable to assign administrator claim.');
             process.exit(1);
