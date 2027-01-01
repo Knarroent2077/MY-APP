@@ -94,7 +94,7 @@ fun EnglishQuestApp(){
                 lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);if(p.analyticsConsent) QuestTelemetry.record("lesson_completed",lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
                 settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false})
                 else->Column(Modifier.fillMaxSize()){
-                    Crossfade(targetState=tab,animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
+                    Crossfade(targetState=tab,modifier=Modifier.weight(1f),animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
                     when(currentTab){
                         Tab.HOME->HomeScreen(p,{lesson=CourseContent.lessons.firstOrNull{it.id !in p.completed}?:CourseContent.lessons.first()},{tab=Tab.LEARN},{tab=Tab.REVIEW})
                         Tab.LEARN->LearnScreen(p,grammar,{grammar=it},{lesson=it},{tab=Tab.HOME})
