@@ -183,17 +183,7 @@ fun EnglishQuestApp(){
                     Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp).animateContentSize().clickable{open(l)},colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
                             Box(Modifier.size(40.dp).background(if(complete)Mint else Color(0xFFEAF2FF),CircleShape),contentAlignment=Alignment.Center){Icon(if(complete)Icons.Rounded.Check else Icons.Rounded.MenuBook,null,tint=Green)}
-                            Column(Modifier.weight(1f).padding(start=11.dp)){Text(l.unit,color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(l.title,color=Ink,fontWeight=FontWeight.Bold);Text("5 заданий • 5 слов",color=Ink.copy(alpha=.55f),fontSize=10.sp)}
-                            Text(if(complete)"✓" else "→",color=Green,fontSize=20.sp)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable private fun AlphabetCourse(){
+                            Column(Modifier.weight(1f).padding(start=11.dp)){Text(l.unit,color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold);Tex@Composable private fun AlphabetCourse(){
     var chosen by remember { mutableStateOf("A") }
     val ctx=LocalContext.current
     val tts=remember { TextToSpeech(ctx){} }
