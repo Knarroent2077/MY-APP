@@ -25,6 +25,26 @@ object CourseContent {
         Seed("B2","Продвинутый английский","Точные выражения", listOf("eventually" to "в конечном итоге","reliable" to "надёжный","considerable" to "значительный","maintain" to "поддерживать","approach" to "подход")),
         Seed("C1","Свободное владение","Академическая лексика", listOf("comprehensive" to "всесторонний","interpret" to "интерпретировать","subsequent" to "последующий","significant" to "существенный","perspective" to "точка зрения")),
         Seed("C1","Свободное владение","Оттенки значения", listOf("subtle" to "тонкий","compelling" to "убедительный","ambiguous" to "неоднозначный","underlying" to "лежащий в основе","inevitable" to "неизбежный"))
+        Seed("START","Первые шаги","Цвета и числа", listOf("one" to "один","two" to "два","three" to "три","blue" to "синий","green" to "зелёный")),
+        Seed("A1","Базовый словарь","Животные", listOf("dog" to "собака","cat" to "кошка","bird" to "птица","horse" to "лошадь","rabbit" to "кролик")),
+        Seed("A1","Базовый словарь","Одежда", listOf("shirt" to "рубашка","trousers" to "брюки","shoes" to "обувь","jacket" to "куртка","hat" to "шапка")),
+        Seed("A1","Базовый словарь","Погода", listOf("sunny" to "солнечно","cloudy" to "облачно","rain" to "дождь","snow" to "снег","wind" to "ветер")),
+        Seed("A1","Школа и день","Части тела", listOf("head" to "голова","hand" to "рука","foot" to "ступня","eye" to "глаз","mouth" to "рот")),
+        Seed("A1","Школа и день","Дни недели", listOf("Monday" to "понедельник","Tuesday" to "вторник","Wednesday" to "среда","Thursday" to "четверг","Friday" to "пятница")),
+        Seed("A2","Повседневная жизнь","Хобби", listOf("drawing" to "рисование","dancing" to "танцы","reading" to "чтение","cycling" to "езда на велосипеде","painting" to "живопись")),
+        Seed("A2","Повседневная жизнь","Спорт", listOf("team" to "команда","match" to "матч","score" to "счёт","player" to "игрок","training" to "тренировка")),
+        Seed("A2","Повседневная жизнь","Эмоции", listOf("excited" to "взволнованный","worried" to "обеспокоенный","proud" to "гордый","lonely" to "одинокий","surprised" to "удивлённый")),
+        Seed("A2","Повседневная жизнь","Природа", listOf("forest" to "лес","river" to "река","mountain" to "гора","island" to "остров","wildlife" to "дикая природа")),
+        Seed("A2","Повседневная жизнь","Технологии", listOf("screen" to "экран","keyboard" to "клавиатура","device" to "устройство","software" to "программное обеспечение","password" to "пароль")),
+        Seed("B1","Общение и работа","Общение", listOf("conversation" to "разговор","explain" to "объяснять","mention" to "упоминать","interrupt" to "перебивать","respond" to "отвечать")),
+        Seed("B1","Общение и работа","Работа", listOf("colleague" to "коллега","deadline" to "срок","salary" to "зарплата","schedule" to "расписание","employer" to "работодатель")),
+        Seed("B1","Общение и работа","Здоровье и самочувствие", listOf("appointment" to "приём","symptom" to "симптом","recover" to "восстанавливаться","healthy" to "здоровый","advice" to "совет")),
+        Seed("B1","Общение и работа","Фразовые глаголы", listOf("give up" to "сдаваться","find out" to "выяснять","look after" to "заботиться","carry on" to "продолжать","turn down" to "отклонять")),
+        Seed("B2","Продвинутый английский","Наука", listOf("research" to "исследование","hypothesis" to "гипотеза","experiment" to "эксперимент","variable" to "переменная","analysis" to "анализ")),
+        Seed("B2","Продвинутый английский","Общество", listOf("community" to "сообщество","inequality" to "неравенство","policy" to "политика","awareness" to "осведомлённость","participation" to "участие")),
+        Seed("B2","Продвинутый английский","Устойчивые выражения", listOf("take into account" to "принимать во внимание","in charge of" to "ответственный за","on the other hand" to "с другой стороны","as a result" to "в результате","in advance" to "заранее")),
+        Seed("C1","Свободное владение","Академические глаголы", listOf("assess" to "оценивать","derive" to "получать из","establish" to "устанавливать","emphasise" to "подчёркивать","allocate" to "распределять")),
+        Seed("C1","Свободное владение","Сложные прилагательные", listOf("inefficient" to "неэффективный","controversial" to "спорный","predominant" to "преобладающий","feasible" to "осуществимый","meticulous" to "скрупулёзный"))
     )
     val words:List<Word> = seeds.flatMap { s -> s.entries.map { Word(it.first.replace(" ","_"),it.first,it.second,example(it.first),s.topic,s.level) } }
     val lessons:List<Lesson> = seeds.mapIndexed { i,s ->
@@ -54,5 +74,15 @@ object CourseContent {
         Grammar("First Conditional","B1","Вероятное условие в будущем.","If + Present Simple, will + verb",listOf("If it rains, we will stay home." to "Если пойдёт дождь, мы останемся дома."),"После if обычно не ставится will."),
         Grammar("Passive Voice","B2","В центре предложения действие или объект, а не исполнитель.","be + V3",listOf("The bridge was built in 1990." to "Мост был построен в 1990 году."),"Согласуй be со временем и подлежащим."),
         Grammar("Third Conditional","C1","Воображаемая ситуация в прошлом.","If + had + V3, would have + V3",listOf("If I had known, I would have helped." to "Если бы я знал, я бы помог."),"Используй had known в условной части.")
+        Grammar("Past Continuous","A2","Действие было в процессе в определённый момент прошлого.","was/were + verb-ing",listOf("I was reading at 8." to "Я читал в восемь."),"С I/he/she/it используется was, с we/you/they — were."),
+        Grammar("Future forms","A2","Will — спонтанное решение или прогноз; going to — план или очевидное намерение.","will + verb • am/is/are going to + verb",listOf("I will help." to "Я помогу.","We are going to travel." to "Мы собираемся путешествовать."),"После will глагол без to."),
+        Grammar("Countable and uncountable nouns","A2","Исчисляемые предметы можно посчитать; неисчисляемые обычно не используют во множественном числе.","many + countable • much + uncountable",listOf("many books" to "много книг","much water" to "много воды"),"Не говори informations: information неисчисляемое."),
+        Grammar("Comparatives and superlatives","A2","Сравнительная степень сравнивает два объекта, превосходная выделяет один из группы.","-er / more • the -est / the most",listOf("taller than" to "выше, чем","the most interesting" to "самый интересный"),"Перед превосходной степенью часто нужен the."),
+        Grammar("Modal verbs","B1","Модальные глаголы выражают возможность, обязанность, совет или разрешение.","can • must • should • might + verb",listOf("You should rest." to "Тебе следует отдохнуть.","It might rain." to "Возможно, будет дождь."),"После модального глагола ставится инфинитив без to."),
+        Grammar("Second Conditional","B1","Воображаемая или маловероятная ситуация сейчас или в будущем.","If + Past Simple, would + verb",listOf("If I had time, I would travel." to "Если бы у меня было время, я бы путешествовал."),"В условной части используется Past Simple, но смысл не обязательно прошедший."),
+        Grammar("Reported Speech","B2","Передаём чужие слова, часто с изменением времени и местоимений.","say/tell + reported clause",listOf("She said she was tired." to "Она сказала, что устала."),"Следи за согласованием времён и указательных слов."),
+        Grammar("Relative clauses","B2","Придаточные определительные уточняют человека или предмет.","who • which • that • whose • where",listOf("The book that I read was great." to "Книга, которую я прочитал, была отличной."),"Who относится к людям, which — к предметам."),
+        Grammar("Gerunds and infinitives","B2","После разных глаголов используется форма -ing или to + verb.","enjoy + -ing • want + to + verb",listOf("I enjoy reading." to "Мне нравится читать.","I want to learn." to "Я хочу учиться."),"Запоминай управление глаголов: enjoy to read — ошибка."),
+        Grammar("Inversion for emphasis","C1","Инверсия меняет обычный порядок слов для усиления или формального стиля.","Never/Rarely + auxiliary + subject + verb",listOf("Never have I seen this." to "Никогда прежде я этого не видел."),"После отрицательного наречия в начале предложения нужен вспомогательный глагол."),
     )
 }
