@@ -13,7 +13,7 @@ service cloud.firestore {
     // Users may create their own events only; only admins may read them.
     match /events/{eventId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'eventType', 'lessonId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'eventType', 'lessonId', 'createdAt', 'completedCount'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.eventType in ['app_open', 'lesson_completed', 'progress_sync']
         && request.resource.data.createdAt == request.time
