@@ -3,7 +3,7 @@
 // authentication does not depend on cross-site browser storage.
 window.ENGLISH_QUEST_FIREBASE_CONFIG = {
   apiKey: "AIzaSyCfHCc8m9vlW6Gm-miQrxolOF42185PkIk",
-  authDomain: "english-quest-f2b7b.web.app",
+  authDomain: "english-quest-f2b7b.firebaseapp.com",
   projectId: "english-quest-f2b7b",
   storageBucket: "english-quest-f2b7b.firebasestorage.app",
   messagingSenderId: "170306099888",
