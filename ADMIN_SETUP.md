@@ -12,9 +12,10 @@ The responsive admin UI lives in `admin-panel/` and is deployed through Firebase
 ## Provision the first administrator
 1. In Google Cloud Console, grant the service account used by GitHub Actions the **Firebase Authentication Admin** role (`roles/firebaseauth.admin`) at project level. Keep its existing Hosting deployment roles.
 2. Ensure the intended Google account has signed in to the Firebase Authentication app at least once and has a verified email.
-3. Open GitHub Actions → **Grant English Quest administrator** → **Run workflow**.
-4. Enter the verified email address and run the workflow. It is restricted to the repository owner and uses the existing GitHub service-account secret. It merges the `admin: true` claim with existing claims; no private key is exposed in the browser or repository.
-5. Sign out and sign in again on the admin panel so Firebase refreshes the ID token.
+3. Merge the reviewed PR into `main` after its build and Hosting checks pass. GitHub only allows `workflow_dispatch` for workflows present on the default branch.
+4. Open GitHub Actions → **Grant English Quest administrator** → **Run workflow**.
+5. Enter the verified email address and run the workflow. It is restricted to the repository owner and uses the existing GitHub service-account secret. It merges the `admin: true` claim with existing claims; no private key is exposed in the browser or repository.
+6. Sign out and sign in again on the admin panel so Firebase refreshes the ID token.
 
 Do not create a client-side admin registration or allow users to grant themselves admin privileges.
 
