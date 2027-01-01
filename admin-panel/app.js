@@ -152,7 +152,7 @@ async function setup() {
         }).length;
       });
       activity.className = "";
-      activity.textContent = days.map((day,index) => day + "  " + "▰".repeat(Math.min(20, counts[index])) + " " + counts[index]).join("\\n");
+      activity.textContent = days.map((day,index) => day + "  " + "▰".repeat(Math.min(20, counts[index])) + " " + counts[index]).join("\n");
       updated.textContent = "Событий загружено: " + events.length.toLocaleString("ru-RU") + (events.length === 5000 ? " (последние 5 000; выборка ограничена)" : "") + ". Обновлено: " + new Date().toLocaleString("ru-RU");
     } catch (error) {
       setDashboardError(readableAuthError(error));
