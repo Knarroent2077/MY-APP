@@ -65,13 +65,15 @@ async function setup() {
   }
 
   // Complete any pending Google redirect before enabling another sign-in.
+  let redirectError = null;
   try {
     await getRedirectResult(auth);
   } catch (error) {
+    redirectError = error;
     setLoginError(readableAuthError(error));
   }
 
-  setLoginError("");
+  if (!redirectError) setLoginError("");
   loginBtn.disabled = false;
 
   loginBtn.onclick = async () => {
