@@ -122,41 +122,48 @@ async function setup() {
 
       const eventsQuery = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(5000));
       const snapshot = await getDocs(eventsQuery);
-      const events = snapshot.docs.map(item => item.data());
-      const uniqueUsers = new Set(events.map(event => event.uid).filter(Boolean));
+      const events = snapshot.docs.map(item => item.data()).filter(event => event && event.uid);
+      const uniqueUsers = new Set(events.map(event => event.uid));
       const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      const activeUsers = new Set(events.filter(event => event.createdAt?.toMillis?.() >= cutoff).map(event => event.uid).filter(Boolean));
-      const completedLessons = events.filter(event => event.eventType === "lesson_completed").length;
-      for (const [id, value] of [
-        ["users", uniqueUsers.size],
-        ["active", activeUsers.size],
-        ["devices", uniqueUsers.size],
-        ["lessons", completedLessons]
-      ]) document.getElementById(id).textContent = value.toLocaleString("ru-RU");
-      const latest = events.slice(0, 8);
+      const activeUsers = new Set(events.filter(event => event.createdAt?.toMillis?.() >= cutoff).map(event => event.uid));
+      const opens = events.filter(event => event.eventType === "app_open").length;
+      const completions = events.filter(event => event.eventType === "lesson_completed");
+      const completedLessons = completions.length;
+      for (const [id, value] of [["users",uniqueUsers.size],["active",activeUsers.size],["opens",opens],["lessons",completedLessons]]) {
+        document.getElementById(id).textContent = value.toLocaleString("ru-RU");
+      }
+      const latest = events.slice(0,10);
       const eventBox = document.querySelector("#events");
-      eventBox.className = latest.length ? "" : "empty";
+      eventBox.className = latest.length ? "feed" : "empty";
       eventBox.textContent = latest.length ? latest.map(event => {
-        const label = event.eventType === "app_open" ? "Открытие приложения" : "Завершение урока";
+        const label = event.eventType === "app_open" ? "Открытие приложения" : event.eventType === "lesson_completed" ? "Завершение урока" : "Событие";
         const when = event.createdAt?.toDate?.().toLocaleString("ru-RU") ?? "только что";
         return label + (event.lessonId ? " · " + event.lessonId : "") + " — " + when;
       }).join("\n") : "Пока нет событий. Включи анонимную статистику в приложении и открой его.";
+
+      const dayStarts = Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return d;});
+      const dayCounts = dayStarts.map(day=>events.filter(event=>{const time=event.createdAt?.toMillis?.();return time>=day.getTime()&&time<day.getTime()+86400000;}).length);
+      const maxDay = Math.max(1,...dayCounts);
       const activity = document.querySelector("#activity");
-      const days = Array.from({length: 7}, (_, index) => {
-        const date = new Date(Date.now() - (6 - index) * 86400000);
-        return date.toLocaleDateString("ru-RU", {day:"2-digit", month:"2-digit"});
-      });
-      const counts = days.map((_, index) => {
-        const dayStart = new Date(); dayStart.setHours(0,0,0,0); dayStart.setDate(dayStart.getDate() - (6-index));
-        const dayEnd = new Date(dayStart.getTime() + 86400000);
-        return events.filter(event => {
-          const time = event.createdAt?.toMillis?.();
-          return time >= dayStart.getTime() && time < dayEnd.getTime();
-        }).length;
-      });
-      activity.className = "";
-      activity.textContent = days.map((day,index) => day + "  " + "▰".repeat(Math.min(20, counts[index])) + " " + counts[index]).join("\n");
-      updated.textContent = "Событий загружено: " + events.length.toLocaleString("ru-RU") + (events.length === 5000 ? " (последние 5 000; выборка ограничена)" : "") + ". Обновлено: " + new Date().toLocaleString("ru-RU");
+      activity.className = "bars";
+      activity.innerHTML = dayStarts.map((day,i)=>{
+        const label=day.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
+        const width=dayCounts[i]?Math.max(4,Math.round(dayCounts[i]/maxDay*100)):0;
+        return '<div class="bar-row"><span>'+label+'</span><div class="bar-track"><i style="width:'+width+'%"></i></div><b>'+dayCounts[i]+'</b></div>';
+      }).join("");
+
+      const byLesson = new Map();
+      for(const event of completions){const id=String(event.lessonId||"Урок без ID");byLesson.set(id,(byLesson.get(id)||0)+1);}
+      const ranking=[...byLesson.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+      const lessonBox=document.querySelector("#lessonStats");
+      lessonBox.className=ranking.length?"ranking":"empty";
+      lessonBox.textContent=ranking.length?ranking.map(([id,count],i)=>(i+1)+". "+id+" — "+count).join("\n"):"Пока нет завершённых уроков.";
+
+      const average=uniqueUsers.size?(events.length/uniqueUsers.size).toFixed(1).replace(".",","):"0";
+      const summary=document.querySelector("#summary");
+      summary.className="summary-list";
+      summary.textContent=["Всего событий: "+events.length.toLocaleString("ru-RU"),"Открытия приложения: "+opens.toLocaleString("ru-RU"),"Завершения уроков: "+completedLessons.toLocaleString("ru-RU"),"Активных ID за 7 дней: "+activeUsers.size.toLocaleString("ru-RU"),"Событий на один ID в среднем: "+average].join("\n");
+      updated.textContent="Событий загружено: "+events.length.toLocaleString("ru-RU")+(events.length===5000?" (последние 5 000; выборка ограничена)":"")+". Обновлено: "+new Date().toLocaleString("ru-RU");
     } catch (error) {
       setDashboardError(readableAuthError(error));
     }
