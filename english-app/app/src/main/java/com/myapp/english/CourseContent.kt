@@ -24,7 +24,7 @@ object CourseContent {
         Seed("B2","Продвинутый английский","Аргументация", listOf("evidence" to "доказательство","despite" to "несмотря на","whereas" to "тогда как","consequently" to "следовательно","assumption" to "предположение")),
         Seed("B2","Продвинутый английский","Точные выражения", listOf("eventually" to "в конечном итоге","reliable" to "надёжный","considerable" to "значительный","maintain" to "поддерживать","approach" to "подход")),
         Seed("C1","Свободное владение","Академическая лексика", listOf("comprehensive" to "всесторонний","interpret" to "интерпретировать","subsequent" to "последующий","significant" to "существенный","perspective" to "точка зрения")),
-        Seed("C1","Свободное владение","Оттенки значения", listOf("subtle" to "тонкий","compelling" to "убедительный","ambiguous" to "неоднозначный","underlying" to "лежащий в основе","inevitable" to "неизбежный"))
+        Seed("C1","Свободное владение","Оттенки значения", listOf("subtle" to "тонкий","compelling" to "убедительный","ambiguous" to "неоднозначный","underlying" to "лежащий в основе","inevitable" to "неизбежный")),
         Seed("START","Первые шаги","Цвета и числа", listOf("one" to "один","two" to "два","three" to "три","blue" to "синий","green" to "зелёный")),
         Seed("A1","Базовый словарь","Животные", listOf("dog" to "собака","cat" to "кошка","bird" to "птица","horse" to "лошадь","rabbit" to "кролик")),
         Seed("A1","Базовый словарь","Одежда", listOf("shirt" to "рубашка","trousers" to "брюки","shoes" to "обувь","jacket" to "куртка","hat" to "шапка")),
