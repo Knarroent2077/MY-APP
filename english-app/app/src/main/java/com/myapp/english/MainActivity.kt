@@ -1,18 +1,11 @@
 package com.myapp.english
 
 import android.os.Bundle
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FieldValue
-import com.google.firebase.firestore.FirebaseFirestore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -20,7 +13,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -35,47 +27,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val Ink=Color(0xFF203047)
-private val Green=Color(0xFF35A98B)
-private val Canvas=Color(0xFFF4FAF8)
-private val Mint=Color(0xFFE2F6EE)
-private val Peach=Color(0xFFFFEEDC)
+private val Green=Color(0xFF397FB5)
+private val Canvas=Color(0xFFF0F6FF)
+private val Mint=Color(0xFFDCEEFF)
+private val Peach=Color(0xFFFFE8E8)
 
 class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{EnglishQuestApp()}}
 }
-private object QuestTelemetry {
-    fun sendProgress(context: android.content.Context, completedCount:Int) {
-        val auth = FirebaseAuth.getInstance()
-        fun report(message:String) {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-        }
-        fun write() {
-            val user = auth.currentUser ?: return
-            val data = hashMapOf<String, Any>(
-                "uid" to user.uid,
-                "eventType" to "progress_sync",
-                "completedCount" to completedCount.coerceAtLeast(0),
-                "createdAt" to FieldValue.serverTimestamp()
-            )
-            FirebaseFirestore.getInstance().collection("events").add(data)
-                .addOnSuccessListener { report("Статистика отправлена в админ-панель.") }
-                .addOnFailureListener { report("Не удалось отправить статистику: ${it.localizedMessage ?: "проверь подключение"}") }
-        }
-        if (auth.currentUser != null) write()
-        else auth.signInAnonymously()
-            .addOnSuccessListener { write() }
-            .addOnFailureListener { report("Не удалось создать анонимную сессию: ${it.localizedMessage ?: "проверь подключение"}") }
-    }
-}
-
 private enum class Tab(val label:String){HOME("Главная"),LEARN("Обучение"),DICT("Словарь"),REVIEW("Повторение"),PROFILE("Профиль")}
 
 @Composable
@@ -105,7 +70,7 @@ fun EnglishQuestApp(){
         Surface(Modifier.fillMaxSize(),color=Canvas){
             when{
                 lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
-                settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false},{if(p.analyticsConsent) QuestTelemetry.sendProgress(ctx,p.completed.size) else Toast.makeText(ctx,"Сначала включи согласие на анонимную статистику.",Toast.LENGTH_LONG).show()})
+                settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.reset();refresh();settings=false})
                 else->Column(Modifier.fillMaxSize()){
                     Crossfade(targetState=tab,modifier=Modifier.weight(1f),animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
                     when(currentTab){
@@ -143,12 +108,12 @@ fun EnglishQuestApp(){
     val done=p.completed.size;val total=CourseContent.lessons.size
     val next=CourseContent.lessons.firstOrNull{it.id !in p.completed}
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=14.dp)){
-        item{Header("Твоя английская вселенная","Привет, "+p.name+"!","🌿")}
+        item{Header("Зимняя английская вселенная","Привет, "+p.name+"!","🦊🎅")}
         item{
             Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Green)){
                 Column(Modifier.padding(20.dp)){
-                    Text("Английский — шаг за шагом",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
-                    Text("Короткие уроки, понятные объяснения и практика каждый день.",color=Color.White,fontSize=13.sp,modifier=Modifier.padding(top=7.dp))
+                    Text("❄️ Английский — шаг за шагом 🦊",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
+                    Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color.White,fontSize=13.sp,modifier=Modifier.padding(top=7.dp))
                     Button(onClick=go,modifier=Modifier.padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White)){Text(if(next==null)"Повторить первый урок" else "Продолжить обучение",color=Green)}
                 }
             }
@@ -282,56 +247,14 @@ fun EnglishQuestApp(){
 }
 
 @Composable private fun ProfileScreen(p:ProgressState,save:(String)->Unit,settings:()->Unit,back:()->Unit){
-    val context=LocalContext.current
     var name by remember(p.name){mutableStateOf(p.name)}
-    var savedAvatar by remember { mutableStateOf(runCatching { BitmapFactory.decodeFile(context.getFileStreamPath("english_quest_avatar.png").absolutePath) }.getOrNull()) }
-    var pendingAvatar by remember { mutableStateOf<Bitmap?>(null) }
-    val cameraLauncher=rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()){ bitmap -> pendingAvatar=bitmap }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=15.dp)){
-        item{Header("Твои результаты","Профиль","🏆",back)}
-        item{
-            Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){
-                Column(Modifier.fillMaxWidth().padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                    Text("Фото профиля",color=Ink,fontWeight=FontWeight.Bold)
-                    val shownAvatar=pendingAvatar ?: savedAvatar
-                    if(shownAvatar!=null) Image(bitmap=shownAvatar.asImageBitmap(),contentDescription="Предпросмотр аватарки",modifier=Modifier.size(112.dp).padding(5.dp),contentScale=ContentScale.Crop)
-                    else Box(Modifier.size(92.dp).background(Mint,CircleShape),contentAlignment=Alignment.Center){Icon(Icons.Rounded.Person,null,tint=Green,modifier=Modifier.size(48.dp))}
-                    Text("Фото остаётся только на этом устройстве и не отправляется в админ-панель.",color=Ink.copy(alpha=.6f),fontSize=10.sp)
-                    OutlinedButton(onClick={cameraLauncher.launch(null)},Modifier.fillMaxWidth().padding(top=8.dp)){Text(if(pendingAvatar==null)"Открыть камеру" else "Сделать другое фото")}
-                    if(pendingAvatar!=null) Button(onClick={
-                        runCatching { context.openFileOutput("english_quest_avatar.png",0).use { pendingAvatar!!.compress(Bitmap.CompressFormat.PNG,100,it) }; savedAvatar=pendingAvatar; pendingAvatar=null }
-                            .onFailure { Toast.makeText(context,"Не удалось сохранить фото на устройстве.",Toast.LENGTH_LONG).show() }
-                    },Modifier.fillMaxWidth()){Text("Сохранить аватарку")}
-                }
-            }
-        }
-        item{
-            Card(Modifier.fillMaxWidth().padding(horizontal=15.dp, vertical=8.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){
-                Column(Modifier.padding(16.dp)){
-                    Text("Твоё имя",color=Ink,fontWeight=FontWeight.Bold)
-                    OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),singleLine=true)
-                    Button(onClick={save(name)},Modifier.fillMaxWidth().padding(top=8.dp)){Text("Сохранить")}
-                }
-            }
-        }
-        item{Row(Modifier.fillMaxWidth().padding(15.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            Metric("⭐ "+p.xp,"опыта",Mint,Modifier.weight(1f));Metric("📘 "+p.completed.size,"уроков",Peach,Modifier.weight(1f));Metric("❤️ "+p.favorites.size,"избранное",Color(0xFFFFE6EC),Modifier.weight(1f))
-        }}
-        item{
-            Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){
-                Column(Modifier.padding(15.dp)){
-                    Text("Достижения",color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
-                    BadgeRow("🌱","Первый урок",p.completed.isNotEmpty())
-                    BadgeRow("📖","10 уроков",p.completed.size>=10)
-                    BadgeRow("❤️","10 слов в избранном",p.favorites.size>=10)
-                    BadgeRow("🚀","500 XP",p.xp>=500)
-                }
-            }
-        }
-        item{
-            OutlinedButton(onClick=settings,Modifier.fillMaxWidth().padding(15.dp)){Icon(Icons.Rounded.Settings,null);Spacer(Modifier.width(7.dp));Text("Настройки")}
-            Text("Прогресс хранится на устройстве. Аккаунт и интернет не нужны.",Modifier.padding(horizontal=18.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
-        }
+        item{Header("Твои результаты","Профиль","🦊",back)}
+        item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("🦊🎅",fontSize=76.sp);Text("Твой зимний помощник",color=Ink,fontWeight=FontWeight.Bold,fontSize=18.sp);Text("Учись каждый день вместе с лисёнком!",color=Ink.copy(alpha=.6f),fontSize=12.sp)}}}
+        item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=8.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(16.dp)){Text("Твой никнейм",color=Ink,fontWeight=FontWeight.Bold);OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),singleLine=true);Button(onClick={save(name)},Modifier.fillMaxWidth().padding(top=8.dp)){Text("Сохранить никнейм")}}}}
+        item{Row(Modifier.fillMaxWidth().padding(15.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){Metric("⭐ "+p.xp,"опыта",Mint,Modifier.weight(1f));Metric("📘 "+p.completed.size,"уроков",Peach,Modifier.weight(1f));Metric("❤️ "+p.favorites.size,"избранное",Color(0xFFFFE6EC),Modifier.weight(1f))}}
+        item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){Text("Достижения",color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp);BadgeRow("🌱","Первый урок",p.completed.isNotEmpty());BadgeRow("📖","10 уроков",p.completed.size>=10);BadgeRow("❤️","10 слов в избранном",p.favorites.size>=10);BadgeRow("🚀","500 XP",p.xp>=500)}}}
+        item{OutlinedButton(onClick=settings,Modifier.fillMaxWidth().padding(15.dp)){Icon(Icons.Rounded.Settings,null);Spacer(Modifier.width(7.dp));Text("Настройки")};Text("Прогресс хранится только на телефоне. Интернет и аккаунт не нужны.",Modifier.padding(horizontal=18.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)}
     }
 }
 @Composable private fun BadgeRow(e:String,t:String,unlocked:Boolean){
@@ -341,29 +264,17 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun SettingsScreen(p:ProgressState,back:()->Unit,goal:(Int)->Unit,animations:(Boolean)->Unit,sound:(Boolean)->Unit,analytics:(Boolean)->Unit,reset:()->Unit,sendStats:()->Unit){
+@Composable private fun SettingsScreen(p:ProgressState,back:()->Unit,goal:(Int)->Unit,animations:(Boolean)->Unit,sound:(Boolean)->Unit,reset:()->Unit){
     var value by remember(p.goal){mutableIntStateOf(p.goal)}
     var confirm by remember{mutableStateOf(false)}
     Column(Modifier.fillMaxSize().padding(18.dp)){
         Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Rounded.ArrowBack,"Назад")};Text("Настройки",color=Ink,fontSize=23.sp,fontWeight=FontWeight.Bold)}
-        Card(Modifier.fillMaxWidth().padding(top=12.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){
-            Column(Modifier.padding(15.dp)){
-                Text("Ежедневная цель: $value минут",color=Ink,fontWeight=FontWeight.Bold)
-                Slider(value=value.toFloat(),onValueChange={value=it.toInt()},valueRange=5f..30f,steps=4,onValueChangeFinished={goal(value)})
-                Row(verticalAlignment=Alignment.CenterVertically){Text("Анимации",Modifier.weight(1f),color=Ink);Switch(p.animations,animations)}
-                Row(verticalAlignment=Alignment.CenterVertically){Text("Звуковое произношение",Modifier.weight(1f),color=Ink);Switch(p.sound,sound)}
-                Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Анонимная статистика",color=Ink);Text("Разрешает отправить анонимный ID и число завершённых уроков только по нажатию кнопки ниже. Без имени, фото и геолокации.",color=Ink.copy(alpha=.55f),fontSize=10.sp)};Switch(p.analyticsConsent,analytics)}
-            }
-        }
-        Button(onClick=sendStats,modifier=Modifier.fillMaxWidth().padding(top=14.dp)){Text("Отправить статистику сейчас")}
-        Text("Данные отправятся только после нажатия кнопки: анонимный ID и количество завершённых уроков. Фото и геолокация не отправляются.",Modifier.padding(top=6.dp),color=Ink.copy(alpha=.6f),fontSize=10.sp)
+        Card(Modifier.fillMaxWidth().padding(top=12.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){Text("Ежедневная цель: $value минут",color=Ink,fontWeight=FontWeight.Bold);Slider(value=value.toFloat(),onValueChange={value=it.toInt()},valueRange=5f..30f,steps=4,onValueChangeFinished={goal(value)});Row(verticalAlignment=Alignment.CenterVertically){Text("Анимации",Modifier.weight(1f),color=Ink);Switch(p.animations,animations)};Row(verticalAlignment=Alignment.CenterVertically){Text("Звуковое произношение",Modifier.weight(1f),color=Ink);Switch(p.sound,sound)}}}
         OutlinedButton(onClick={confirm=true},Modifier.fillMaxWidth().padding(top=15.dp)){Text("Сбросить учебный прогресс")}
-        Text("English Quest • версия 4.0 • офлайн",Modifier.padding(top=15.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
+        Text("English Quest • зимнее издание • офлайн",Modifier.padding(top=15.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
     }
-    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Сбросить прогресс?")},text={Text("Удалятся XP, завершённые уроки, избранное и история повторения. Имя останется.")},
-        confirmButton={TextButton(onClick={confirm=false;reset()}){Text("Сбросить")}},dismissButton={TextButton(onClick={confirm=false}){Text("Отмена")}})
+    if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Сбросить прогресс?")},text={Text("Удалятся XP, уроки, избранное и история повторения. Никнейм останется.")},confirmButton={TextButton(onClick={confirm=false;reset()}){Text("Сбросить")}},dismissButton={TextButton(onClick={confirm=false}){Text("Отмена")}})
 }
-
 @Composable private fun LessonScreen(lesson:Lesson,animations:Boolean,exit:()->Unit,finish:()->Unit){
     var index by remember(lesson.id){mutableIntStateOf(0)}
     var selected by remember(lesson.id){mutableIntStateOf(-1)}
