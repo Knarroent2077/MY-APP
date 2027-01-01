@@ -54,8 +54,6 @@ async function setup() {
   auth = getAuth(app);
   db = getFirestore(app);
 
-  // Prefer IndexedDB-backed local persistence instead of relying on
-  // a short-lived sessionStorage redirect state in mobile/in-app browsers.
   try {
     await setPersistence(auth, browserLocalPersistence);
   } catch (error) {
@@ -64,16 +62,12 @@ async function setup() {
     return;
   }
 
-  // Complete any pending Google redirect before enabling another sign-in.
-  let redirectError = null;
   try {
     await getRedirectResult(auth);
+    setLoginError("");
   } catch (error) {
-    redirectError = error;
     setLoginError(readableAuthError(error));
   }
-
-  if (!redirectError) setLoginError("");
   loginBtn.disabled = false;
 
   loginBtn.onclick = async () => {
@@ -118,8 +112,8 @@ async function setup() {
     try {
       const token = await currentUser.getIdTokenResult(true);
       if (token.claims.admin !== true) {
-        setLoginError("У этого аккаунта пока нет прав администратора. После назначения прав выйдите и войдите снова.");
-        await signOut(auth);
+        setDashboardError("Вход через Google выполнен, но этому аккаунту ещё не выданы права администратора. Не выходите: после назначения прав нажмите «Обновить».");
+        updated.textContent = "Ожидается назначение прав администратора.";
         return;
       }
 
