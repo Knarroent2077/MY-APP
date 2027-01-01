@@ -1,0 +1,1 @@
+// Replace null with the public Firebase Web App config after creating the project.\nwindow.ENGLISH_QUEST_FIREBASE_CONFIG = null;\n
