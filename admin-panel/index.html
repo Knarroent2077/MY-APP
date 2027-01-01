@@ -13,13 +13,13 @@
       <div class="heading"><div><span class="eyebrow">ОБЗОР</span><h1>Статистика приложения</h1><p id="updated">Загрузка событий…</p></div><button id="refresh" class="ghost">Обновить</button></div>
       <p id="dashboardError" class="error" role="alert"></p>
       <div class="cards">
-        <article class="metric"><span>Всего пользователей</span><strong id="users">—</strong><small>Зарегистрированные аккаунты</small></article>
+        <article class="metric"><span>Анонимные ID</span><strong id="users">—</strong><small>Не реальные аккаунты пользователей</small></article>
         <article class="metric"><span>Активные за 7 дней</span><strong id="active">—</strong><small>По событиям приложения</small></article>
-        <article class="metric"><span>Устройства</span><strong id="devices">—</strong><small>Уникальные активные устройства</small></article>
+        <article class="metric"><span>Анонимные установки</span><strong id="devices">—</strong><small>Уникальные ID с событиями, не модель телефона</small></article>
         <article class="metric"><span>Завершённые уроки</span><strong id="lessons">—</strong><small>Суммарно</small></article>
       </div>
       <div class="grid"><article class="panel"><h2>Активность</h2><div id="activity" class="empty">Сводка событий за последние 7 дней появится здесь.</div></article><article class="panel"><h2>Последние события</h2><div id="events" class="empty">Ожидаем первые события приложения.</div></article></div>
-      <p class="foot">Сбор статистики должен быть включён в приложении с уведомлением пользователя. Точная геолокация не собирается.</p>
+      <p class="foot">Статистика включается добровольно в настройках приложения. Собираются только анонимный ID, тип события, ID урока и время. Фото, имя, модель телефона и геолокация в панель не передаются.</p>
     </section>
   </main>
   <script src="./firebase-config.js?v=20270101-8"></script>
