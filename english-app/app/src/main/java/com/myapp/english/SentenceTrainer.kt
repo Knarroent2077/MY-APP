@@ -1,6 +1,7 @@
 package com.myapp.english
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +22,7 @@ private val sentenceTasks=listOf(
     SentenceTask("Я не смотрю телевизор.",listOf("watch","I","don't","TV"),"I don't watch TV.","Отрицание в Present Simple: don't + начальная форма глагола.")
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SentenceTrainerScreen(){
     var index by remember { mutableIntStateOf(0) }
