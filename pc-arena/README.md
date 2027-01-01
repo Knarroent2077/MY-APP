@@ -1,27 +1,33 @@
 # NEON STRIKE — Drone Arena
 
-A standalone desktop/browser sci-fi FPS arena. The targets are fictional training drones; all emitters and effects are fictional and non-graphic.
+Updated desktop FPS arena prototype with a procedural 3D-style raycast renderer.
+
+## Latest visual update
+- Textured red-brick masonry and concrete wall panels, plus a worn tiled arena floor.
+- Perspective floor shading, lighting, and subtle glossy floor reflections.
+- Vertical mouse look (look up and down) as well as horizontal look.
+- A detailed fictional first-person energy carbine with a classic FPS rifle-inspired silhouette.
+- Cosmetic skin and case menus are hidden for this version; the armory now focuses on the three selectable carbines.
 
 ## Play in a browser
-Open \`index.html\` in a modern desktop browser, or use the GitHub Pages deployment when its workflow has finished.
+Open `index.html` in a modern desktop browser.
 
 ## Windows desktop build
-The repository includes an Electron wrapper. To build locally:
-
 1. Install Node.js 20 or newer.
 2. Open a terminal in this folder.
-3. Run \`npm install\`.
-4. Run \`npm start\` to play.
-5. Run \`npm run dist:win\` to create the Windows installer in \`dist/\`.
+3. Run `npm install`.
+4. Run `npm start` to play.
+5. Run `npm run dist:win` to create the Windows installer in `dist/`.
 
-A GitHub Actions workflow also builds a Windows installer and uploads it as an artifact.
+GitHub Actions builds a Windows installer and uploads it as an artifact.
 
 ## Controls
 - **W A S D** — move
-- **Mouse** — look around
+- **Mouse left/right** — turn
+- **Mouse up/down** — look vertically
 - **Left mouse button** — send an energy pulse
-- **R** — recharge the selected emitter
-- **1 / 2 / 3** — switch emitter
+- **R** — recharge the selected carbine
+- **1 / 2 / 3** — switch carbine
 - **Shift** — sprint
 - **Esc** — pause
 
@@ -30,5 +36,5 @@ A GitHub Actions workflow also builds a Windows installer and uploads it as an a
 - **Survival** — endless waves
 - **Training** — practice without a timer or incoming damage
 
-## Progress and cosmetics
-Credits and pilot progress are saved locally on the device. Cosmetic collections have a fixed, visible reward order. There are no random drops, betting, real-money purchases, accounts, analytics, or multiplayer services.
+## Progress
+Credits, level, experience, and statistics are saved locally on the device. The game has no real-money purchases, loot-box randomness, accounts, analytics, or multiplayer services.
