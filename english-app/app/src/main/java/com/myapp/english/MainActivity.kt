@@ -46,7 +46,7 @@ fun EnglishQuestApp() {
   Surface(Modifier.fillMaxSize(), color = Cream) {
    Column(Modifier.fillMaxSize()) {
     if (lesson >= 0) LessonPage(lesson, choice, checked, { choice = it; checked = false }, {
-     if (!checked) { checked = true; if (choice == 0) { xp += 10; done++; prefs.edit().putInt("xp", xp).putInt("done", done).apply() } }
+     if (!checked) { checked = true; if (choice == correctAnswers[lesson]) { xp += 10; done++; prefs.edit().putInt("xp", xp).putInt("done", done).apply() } }
      else { lesson = -1; choice = -1; checked = false }
     }, { lesson = -1; choice = -1; checked = false })
     else {
@@ -167,6 +167,7 @@ fun ProfilePage(name: String, xp: Int, done: Int, save: (String) -> Unit) {
  }
 }
 private val lessonTitles = listOf("Hello!", "My name is…", "Numbers", "Colours", "My family")
+private val correctAnswers = listOf(0, 1, 1, 2, 1)
 private val questions = listOf(
  Triple("Как сказать «Привет»?", listOf("Hello", "Goodbye", "Please"), "Hello — привет!"),
  Triple("Как сказать «Меня зовут Сэм»?", listOf("I am Sam", "My name is Sam", "I like Sam"), "My name is… — меня зовут…"),
@@ -192,7 +193,7 @@ fun LessonPage(index: Int, choice: Int, checked: Boolean, choose: (Int) -> Unit,
       Text(if (selected) "🔘" else "⚪"); Text(option, color = Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
      }
     }
-    if (checked) Text(if (choice == 0) "🎉 Правильно! " + q.third else "Правильный ответ: " + q.second[0] + ". " + q.third, color = if (choice == 0) Color(0xFF23876C) else Color(0xFFB66A2B), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+    if (checked) Text(if (choice == correctAnswers[index]) "🎉 Правильно! " + q.third else "Правильный ответ: " + q.second[correctAnswers[index]] + ". " + q.third, color = if (choice == correctAnswers[index]) Color(0xFF23876C) else Color(0xFFB66A2B), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
     Button(onClick = check, enabled = choice >= 0, modifier = Modifier.fillMaxWidth().padding(top = 18.dp), shape = RoundedCornerShape(16.dp)) { Text(if (checked) "Готово" else "Проверить") }
    }
   }
