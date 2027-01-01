@@ -37,8 +37,12 @@ class ProgressStore(context:Context) {
         val old=load();val done=old.completed.toMutableSet();val fresh=done.add(id)
         val prev=runCatching{LocalDate.parse(old.lastDate)}.getOrNull()
         val streak=when{prev==today->old.streak;prev==today.minusDays(1)->old.streak+1;else->1}
-        p.edit().putStringSet("completed",done).putInt("xp",old.xp+if(fresh)25 else 0)
-            .putString("last_date",today.toString()).putInt("streak",streak).apply()
+        val editor=p.edit().putStringSet("completed",done).putInt("xp",old.xp+if(fresh)25 else 0)
+            .putString("last_date",today.toString()).putInt("streak",streak)
+        CourseContent.lessons.firstOrNull{it.id==id}?.words?.forEach { word ->
+            if (!p.contains("due_"+word.id)) editor.putLong("due_"+word.id,System.currentTimeMillis())
+        }
+        editor.apply()
     }
     fun reset(){val n=load().name;p.edit().clear().putString("name",n).apply()}
 }
