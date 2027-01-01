@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102f2b"><title>English Quest · Admin</title>
-  <link rel="stylesheet" href="./style.css?v=20270101-7">
+  <link rel="stylesheet" href="./style.css?v=20270101-8">
 </head>
 <body>
   <main class="shell">
@@ -22,7 +22,7 @@
       <p class="foot">Сбор статистики должен быть включён в приложении с уведомлением пользователя. Точная геолокация не собирается.</p>
     </section>
   </main>
-  <script src="./firebase-config.js?v=20270101-7"></script>
+  <script src="./firebase-config.js?v=20270101-8"></script>
   <script>
     document.querySelector("#loginBtn").addEventListener("click", function () {
       const box = document.querySelector("#loginError");
@@ -33,7 +33,7 @@
     (function () {
       const box = document.querySelector("#loginError");
       box.textContent = "Запускаем модуль входа…";
-      import("./app.js?v=20270101-7").catch(function (error) {
+      import("./app.js?v=20270101-8").catch(function (error) {
         box.textContent = "Ошибка загрузки модуля входа: " + (error && error.message ? error.message : String(error));
       });
     })();
