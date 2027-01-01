@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -51,6 +52,9 @@ fun EnglishQuestApp(){
     var ttsReady by remember{mutableStateOf(false)}
     val tts=remember{TextToSpeech(ctx){status->ttsReady=status==TextToSpeech.SUCCESS}}
     DisposableEffect(tts){onDispose{tts.stop();tts.shutdown()}}
+    BackHandler(enabled=lesson!=null || settings || grammar || tab!=Tab.HOME){
+        when { lesson!=null -> lesson=null; settings -> settings=false; grammar -> grammar=false; else -> tab=Tab.HOME }
+    }
     fun refresh(){p=store.load()}
     fun speak(text:String){
         if(!p.sound) return
@@ -135,6 +139,7 @@ fun EnglishQuestApp(){
 
 @Composable private fun LearnScreen(p:ProgressState,grammar:Boolean,toggle:(Boolean)->Unit,open:(Lesson)->Unit){
     var showSentence by remember { mutableStateOf(false) }
+    BackHandler(enabled=showSentence){ showSentence=false }
     Column(Modifier.fillMaxSize()){
         Header("Курс от нуля до C1","Обучение","🧭")
         OutlinedButton(onClick={showSentence=true},modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)){ Text("🧩 Тренажёр составления предложений") }
@@ -143,7 +148,7 @@ fun EnglishQuestApp(){
             SegmentedButton(selected=grammar,onClick={toggle(true)},shape=SegmentedButtonDefaults.itemShape(1,2)){Text("Грамматика")}
         }
         if(showSentence) { Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false}){Text("← Назад к курсу")}; SentenceTrainerScreen() } } else if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
-            items(CourseContent.grammar){g->
+            items(CourseContent.grammar,key={it.title}){g->
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=5.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                     Column(Modifier.padding(15.dp)){
                         Text(g.level,color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp);Text(g.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
@@ -164,7 +169,7 @@ fun EnglishQuestApp(){
                         LinearProgressIndicator(progress={count.toFloat()/ls.size},Modifier.fillMaxWidth().padding(top=6.dp).height(5.dp),color=Green,trackColor=Mint)
                     }
                 }
-                items(ls){l->
+                items(ls,key={it.id}){l->
                     val complete=l.id in p.completed
                     Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp).clickable{open(l)},colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
