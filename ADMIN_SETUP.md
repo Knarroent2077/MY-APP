@@ -1,25 +1,28 @@
 # English Quest admin panel
 
-The responsive admin UI lives in `admin-panel/` and is intended for Firebase Hosting.
+The responsive admin UI lives in `admin-panel/` and is deployed through Firebase Hosting.
 
-## Current status
-- UI scaffold and Google sign-in flow are prepared.
-- The panel requires a Firebase Web App config and an administrator custom claim.
-- Dashboard metrics are read from `adminMetrics/overview`.
-- Metrics must be produced by trusted server-side code (for example Cloud Functions); browser clients cannot write them.
-- Firestore rules deny access by default and restrict metrics to users with the `admin: true` custom claim.
+## Current implementation
+- Google sign-in UI is prepared in the web panel.
+- Access is controlled by the Firebase Auth custom claim `admin: true`.
+- Dashboard reads aggregate data from `adminMetrics/overview`.
+- Firestore rules deny browser writes to admin metrics and raw events.
+- The Android app remains offline-first; online account sync and telemetry are not yet implemented.
 
-## Setup after the Firebase project exists
-1. Create a Firebase project and register an Android app with package `com.myapp.english`.
-2. Register a separate Web App named `English Quest Admin`.
-3. Put its public web config in a local `admin-panel/firebase-config.js` file (this file is git-ignored in the next setup step). Firebase web config is not a service-account credential, but keep server keys private.
-4. Enable Google Authentication and create Firestore in production mode.
-5. Assign the admin custom claim only to the owner's verified account using trusted Admin SDK code. Never allow the browser to grant admin privileges.
-6. Deploy Firestore rules and Hosting after verifying the project ID and administrator identity.
-7. Add consent-aware, minimal analytics and server-side aggregation before displaying real device/activity metrics.
+## Provision the first administrator
+1. In Google Cloud Console, grant the service account used by GitHub Actions the **Firebase Authentication Admin** role (`roles/firebaseauth.admin`) at project level. Keep its existing Hosting deployment roles.
+2. Ensure the intended Google account has signed in to the Firebase Authentication app at least once and has a verified email.
+3. Open GitHub Actions → **Grant English Quest administrator** → **Run workflow**.
+4. Enter the verified email address and run the workflow. It is restricted to the repository owner and uses the existing GitHub service-account secret. It merges the `admin: true` claim with existing claims; no private key is exposed in the browser or repository.
+5. Sign out and sign in again on the admin panel so Firebase refreshes the ID token.
+
+Do not create a client-side admin registration or allow users to grant themselves admin privileges.
+
+## Metrics still to implement
+The dashboard is a scaffold until a trusted backend produces `adminMetrics/overview`. Before showing real usage metrics, implement consent-aware app-side event reporting and server-side aggregation. Keep the app useful offline if the user declines or has no network connection.
 
 ## Privacy and security
-Do not collect precise GPS, contact lists, advertising IDs, or hidden device fingerprints. Device model and Android/app version should be collected only when necessary, disclosed clearly, and linked to an account only with appropriate consent. Prefer aggregate counts and coarse country-level analytics. Never expose service-account JSON or private keys in the repository or browser code.
+Do not collect precise GPS, contact lists, advertising IDs, or hidden device fingerprints. Prefer aggregate counts and coarse analytics with clear notice, minimal retention, and access restrictions. Never expose service-account JSON or private keys in browser code or repository files.
 
 ## Android app
-The current Android build remains offline-first. Firebase SDK integration and cloud sync are intentionally a separate step because the Firebase project, app registration, and credentials do not exist yet. The app must continue to support lessons and local progress without a network connection.
+The app currently stores progress locally. Firebase Authentication/Firestore dependencies are present, but app-side sign-in, sync, conflict handling, and telemetry are not complete. These must be implemented and tested without breaking offline lessons or local progress.
