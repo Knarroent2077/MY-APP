@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Verify deployment identity
+        run: |
+          gcloud auth list --filter=status:ACTIVE --format="value(account)"
+          gcloud config get-value project
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
       - name: Deploy Firestore security rules
