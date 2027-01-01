@@ -156,11 +156,14 @@ fun EnglishQuestApp(){
             SegmentedButton(selected=!grammar,onClick={toggle(false)},shape=SegmentedButtonDefaults.itemShape(0,2)){Text("Уроки")}
             SegmentedButton(selected=grammar,onClick={toggle(true)},shape=SegmentedButtonDefaults.itemShape(1,2)){Text("Грамматика")}
         }
-        if(showSentence) { Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false}){Text("← Назад к курсу")}; SentenceTrainerScreen() } } else if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
+        if(showSentence) {
+            Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false){Text("← Назад к курсу")}; SentenceTrainerScreen() }
+        } else if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
             items(CourseContent.grammar,key={it.title}){g->
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=5.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                     Column(Modifier.padding(15.dp)){
-                        Text(g.level,color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp);Text(g.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
+                        Text(g.level,color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp)
+                        Text(g.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp)
                         Text(g.rule,color=Ink,fontSize=12.sp,modifier=Modifier.padding(top=6.dp))
                         Text("Формула: "+g.formula,color=Green,fontWeight=FontWeight.SemiBold,fontSize=12.sp,modifier=Modifier.padding(top=7.dp))
                         g.examples.forEach{Text("• "+it.first+" — "+it.second,color=Ink,fontSize=12.sp,modifier=Modifier.padding(top=4.dp))}
@@ -183,31 +186,11 @@ fun EnglishQuestApp(){
                     Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp).animateContentSize().clickable{open(l)},colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
                             Box(Modifier.size(40.dp).background(if(complete)Mint else Color(0xFFEAF2FF),CircleShape),contentAlignment=Alignment.Center){Icon(if(complete)Icons.Rounded.Check else Icons.Rounded.MenuBook,null,tint=Green)}
-                            Column(Modifier.weight(1f).padding(start=11.dp)){Text(l.unit,color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold);Tex@Composable private fun AlphabetCourse(){
-    var chosen by remember { mutableStateOf("A") }
-    val ctx=LocalContext.current
-    val tts=remember { TextToSpeech(ctx){} }
-    DisposableEffect(tts){onDispose{tts.stop();tts.shutdown()}}
-    val letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    val words=listOf("apple","book","cat","dog","egg","fish","go","hat","ice","juice","key","lion","moon","nose","orange","pen","queen","red","sun","tree","umbrella","van","water","box","yellow","zoo")
-    val sounds=listOf("/æ/","/b/","/k/ or /s/","/d/","/e/","/f/","/g/ or /dʒ/","/h/","/ɪ/ or /aɪ/","/dʒ/","/k/","/l/","/m/","/n/","/ɒ/ or /oʊ/","/p/","/kw/","/r/","/s/","/t/","/ʌ/ or /juː/","/v/","/w/","/ks/","/j/","/z/ or /s/")
-    val meanings=listOf("яблоко","книга","кот","собака","яйцо","рыба","идти","шляпа","лёд","сок","ключ","лев","луна","нос","апельсин","ручка","королева","красный","солнце","дерево","зонт","фургон","вода","коробка","жёлтый","зоопарк")
-    val index=letters.indexOf(chosen)
-    Column(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=8.dp)){
-        Text("26 букв — от названия до звука",color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
-        Text("Нажимай на букву. У каждой есть название, один из частых звуков и слово-пример.",color=Ink.copy(alpha=.65f),fontSize=12.sp)
-        letters.chunked(6).forEach{line->Row(horizontalArrangement=Arrangement.spacedBy(5.dp),modifier=Modifier.padding(top=6.dp)){line.forEach{ch->Card(Modifier.weight(1f).height(42.dp).clickable{chosen=ch.toString()},colors=CardDefaults.cardColors(containerColor=if(ch.toString()==chosen)Mint else Color.White),shape=RoundedCornerShape(10.dp)){Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(ch.toString(),color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)}}};repeat(6-line.length){Spacer(Modifier.weight(1f))}}}
-        Card(Modifier.fillMaxWidth().padding(top=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){
-            Text(chosen+" "+chosen.lowercase(),color=Ink,fontSize=32.sp,fontWeight=FontWeight.ExtraBold)
-            Text("Звук в примере: "+sounds[index],color=Green,fontWeight=FontWeight.Bold)
-            Text(words[index]+" — "+meanings[index],color=Ink,fontSize=18.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=6.dp))
-            Text("Буква может звучать по-разному в разных словах. Например, C звучит /k/ в cat и /s/ в city.",color=Ink.copy(alpha=.65f),fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
-            Button(onClick={tts.language=java.util.Locale.UK;tts.speak(words[index],TextToSpeech.QUEUE_FLUSH,null,"letter-sound")},modifier=Modifier.fillMaxWidth().padding(top=8.dp)){Text("🔊 Послушать слово")}
-        }}
-        Card(Modifier.fillMaxWidth().padding(top=9.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFEAF3FF)),shape=RoundedCornerShape(16.dp)){Column(Modifier.padding(13.dp)){Text("История алфавита",color=Ink,fontWeight=FontWeight.Bold);Text("Английский алфавит основан на латинском письме. Латинский алфавит развивался под влиянием греческого, а греческий восходит к финикийскому письму. Поэтому у букв очень древняя история.",color=Ink.copy(alpha=.75f),fontSize=12.sp)}}
-    }
-}
-t(l.title,color=Ink,fontWeight=FontWeight.Bold);Text("5 заданий • 5 слов",color=Ink.copy(alpha=.55f),fontSize=10.sp)}
+                            Column(Modifier.weight(1f).padding(start=11.dp)){
+                                Text(l.unit,color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(l.title,color=Ink,fontWeight=FontWeight.Bold)
+                                Text("5 заданий • 5 слов",color=Ink.copy(alpha=.55f),fontSize=10.sp)
+                            }
                             Text(if(complete)"✓" else "→",color=Green,fontSize=20.sp)
                         }
                     }
@@ -217,6 +200,47 @@ t(l.title,color=Ink,fontWeight=FontWeight.Bold);Text("5 заданий • 5 с�
     }
 }
 
+@Composable private fun AlphabetCourse(){
+    var chosen by remember { mutableStateOf("A") }
+    val ctx=LocalContext.current
+    val tts=remember { TextToSpeech(ctx){} }
+    DisposableEffect(tts){onDispose{tts.stop();tts.shutdown()}}
+    val letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    val words=listOf("apple","book","cat","dog","egg","fish","go","hat","ice","juice","key","lion","moon","nose","orange","pen","queen","red","sun","tree","umbrella","van","water","box","yellow","zoo")
+    val sounds=listOf("/æ/","/b/","/k/ or /s/","/d/","/e/","/f/","/g/ or /dʒ/","/h/","/ɪ/ or /aɪ/","/dʒ/","/k/","/l/","/m/","/n/","/ɒ/ or /oʊ/","/p/","/kw/","/r/","/s/","/t/","/ʌ/ or /juː/","/v/","/w/","/ks/","/j/","/z/ or /s/")
+    val meanings=listOf("яблоко","книга","кот","собака","яйцо","рыба","идти","шляпа","лёд","сок","ключ","лев","луна","нос","апельсин","ручка","королева","красный","солнце","дерево","зонт","фургон","вода","коробка","жёлтый","зоопарк")
+    val names=listOf("эй","би","си","ди","и","эф","джи","эйч","ай","джей","кей","эл","эм","эн","оу","пи","кью","ар","эс","ти","ю","ви","дабл-ю","экс","уай","зи / зэд")
+    val index=letters.indexOf(chosen)
+    Column(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=8.dp)){
+        Text("26 букв — от названия до звука",color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)
+        Text("Нажимай на букву, чтобы изучить её название, звук и слово-пример.",color=Ink.copy(alpha=.65f),fontSize=12.sp)
+        letters.chunked(6).forEach{line->
+            Row(horizontalArrangement=Arrangement.spacedBy(5.dp),modifier=Modifier.padding(top=6.dp)){
+                line.forEach{ch->
+                    Card(Modifier.weight(1f).height(42.dp).clickable{chosen=ch.toString()},colors=CardDefaults.cardColors(containerColor=if(ch.toString()==chosen)Mint else Color.White),shape=RoundedCornerShape(10.dp)){
+                        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(ch.toString(),color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=18.sp)}
+                    }
+                }
+                repeat(6-line.length){Spacer(Modifier.weight(1f))}
+            }
+        }
+        Card(Modifier.fillMaxWidth().padding(top=10.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){
+            Column(Modifier.padding(15.dp)){
+                Text(chosen+" "+chosen.lowercase(),color=Ink,fontSize=32.sp,fontWeight=FontWeight.ExtraBold)
+                Text("Название буквы: "+names[index],color=Green,fontWeight=FontWeight.Bold)
+                Text("Частый звук: "+sounds[index],color=Green,fontWeight=FontWeight.Bold)
+                Text(words[index]+" — "+meanings[index],color=Ink,fontSize=18.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=6.dp))
+                Button(onClick={tts.language=java.util.Locale.UK;tts.speak(words[index],TextToSpeech.QUEUE_FLUSH,null,"letter-sound")},modifier=Modifier.fillMaxWidth().padding(top=8.dp)){Text("🔊 Послушать слово")}
+            }
+        }
+        Card(Modifier.fillMaxWidth().padding(top=9.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFEAF3FF)),shape=RoundedCornerShape(16.dp)){
+            Column(Modifier.padding(13.dp)){
+                Text("История алфавита",color=Ink,fontWeight=FontWeight.Bold)
+                Text("Английский алфавит основан на латинском письме. Латинский алфавит развивался под влиянием греческого, а греческий восходит к финикийскому письму.",color=Ink.copy(alpha=.75f),fontSize=12.sp)
+            }
+        }
+    }
+}
 @Composable private fun DictionaryScreen(query:String,onQuery:(String)->Unit,p:ProgressState,favorite:(String)->Unit,speak:(String)->Unit,back:()->Unit){
     val list=remember(query){CourseContent.words.filter{query.isBlank()||it.en.contains(query,true)||it.ru.contains(query,true)||it.topic.contains(query,true)}}
     Column(Modifier.fillMaxSize()){
