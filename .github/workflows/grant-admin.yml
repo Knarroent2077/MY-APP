@@ -32,7 +32,7 @@ jobs:
           admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
           (async () => {
             const user = await admin.auth().getUserByEmail(email);
-            await admin.auth().setCustomUserClaims(user.uid, { ...user.customUserClaims, admin: true });
+            await admin.auth().setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
             console.log('Administrator claim successfully assigned to the allowlisted account. UID:', user.uid);
           })().then(() => process.exit(0)).catch(error => {
             console.error(error.message || 'Unable to assign administrator claim.');
