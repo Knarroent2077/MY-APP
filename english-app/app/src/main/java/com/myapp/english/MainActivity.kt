@@ -133,13 +133,15 @@ fun EnglishQuestApp(){
 }
 
 @Composable private fun LearnScreen(p:ProgressState,grammar:Boolean,toggle:(Boolean)->Unit,open:(Lesson)->Unit){
+    var showSentence by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()){
         Header("Курс от нуля до C1","Обучение","🧭")
+        OutlinedButton(onClick={showSentence=true},modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)){ Text("🧩 Тренажёр составления предложений") }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal=16.dp)){
             SegmentedButton(selected=!grammar,onClick={toggle(false)},shape=SegmentedButtonDefaults.itemShape(0,2)){Text("Уроки")}
             SegmentedButton(selected=grammar,onClick={toggle(true)},shape=SegmentedButtonDefaults.itemShape(1,2)){Text("Грамматика")}
         }
-        if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
+        if(showSentence) { Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false}){Text("← Назад к курсу")}; SentenceTrainerScreen() } } else if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
             items(CourseContent.grammar){g->
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=5.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                     Column(Modifier.padding(15.dp)){
