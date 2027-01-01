@@ -33,10 +33,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val Ink=Color(0xFF203047)
-private val Green=Color(0xFF397FB5)
-private val Canvas=Color(0xFFF0F6FF)
+private val Green=Color(0xFF1769B2)
+private val Canvas=Color(0xFFEAF4FF)
 private val Mint=Color(0xFFDCEEFF)
 private val Peach=Color(0xFFFFE8E8)
+private val WinterBlue=Color(0xFF0753A6)
+private val SnowLine=Color(0xFFB9D9FF)
 
 class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{EnglishQuestApp()}}
@@ -68,7 +70,9 @@ fun EnglishQuestApp(){
     }
     MaterialTheme(colorScheme=lightColorScheme(primary=Green,secondary=Color(0xFF69A9D8),background=Canvas,surface=Color.White)){
         Surface(Modifier.fillMaxSize(),color=Canvas){
-            when{
+            Box(Modifier.fillMaxSize().background(Canvas)){
+                WinterBackdrop(if(lesson!=null) "lesson" else if(settings) "settings" else tab.name)
+                when{
                 lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
                 settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.reset();refresh();settings=false})
                 else->Column(Modifier.fillMaxSize()){
@@ -89,7 +93,27 @@ fun EnglishQuestApp(){
                     }
                 }
             }
+            }
         }
+    }
+}
+
+@Composable private fun WinterBackdrop(page:String){
+    val fox = when(page){
+        "HOME" -> "🦊"
+        "LEARN" -> "🦊🎓"
+        "DICT" -> "🦊📚"
+        "REVIEW" -> "🦊⭐"
+        "PROFILE" -> "🦊🎅"
+        "lesson" -> "🦊🎁"
+        else -> "🦊❄️"
+    }
+    Box(Modifier.fillMaxSize()){
+        Text("❄️",Modifier.align(Alignment.TopStart).padding(start=9.dp,top=8.dp),fontSize=25.sp,color=Color(0xFF9BCBFA))
+        Text("✦  ❄  ✦",Modifier.align(Alignment.TopEnd).padding(end=12.dp,top=12.dp),fontSize=18.sp,color=Color(0xFF8DBEF0))
+        Text("🌲",Modifier.align(Alignment.BottomStart).padding(start=4.dp,bottom=62.dp),fontSize=30.sp)
+        Text(fox,Modifier.align(if(page=="DICT"||page=="REVIEW") Alignment.BottomEnd else Alignment.TopEnd).padding(end=8.dp,bottom=if(page=="DICT"||page=="REVIEW")72.dp else 56.dp),fontSize=if(page=="lesson")26.sp else 34.sp)
+        Text("❄     ❅      ❄",Modifier.align(Alignment.BottomCenter).padding(bottom=68.dp),fontSize=17.sp,color=Color(0xFF9BCBFA))
     }
 }
 
