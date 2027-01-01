@@ -128,9 +128,12 @@ async function setup() {
       const activeUsers = new Set(events.filter(event => event.createdAt?.toMillis?.() >= cutoff).map(event => event.uid));
       const opens = events.filter(event => event.eventType === "app_open").length;
       const completions = events.filter(event => event.eventType === "lesson_completed");
-      const completedLessons = completions.length;
       const syncs = events.filter(event => event.eventType === "progress_sync");
-      for (const [id, value] of [["users",uniqueUsers.size],["active",activeUsers.size],["opens",opens],["lessons",completedLessons],["syncs",syncs.length]]) {
+      const recentSyncs = syncs.filter(event => event.createdAt?.toMillis?.() >= cutoff);
+      const latestSyncByUid = new Map();
+      for (const event of syncs) if (!latestSyncByUid.has(event.uid)) latestSyncByUid.set(event.uid, event);
+      const completedLessons = [...latestSyncByUid.values()].reduce((sum,event) => sum + (Number.isInteger(event.completedCount) ? event.completedCount : 0), 0);
+      for (const [id, value] of [["users",uniqueUsers.size],["active",activeUsers.size],["lessons",completedLessons],["syncs",syncs.length],["recentSyncs",recentSyncs.length]]) {
         document.getElementById(id).textContent = value.toLocaleString("ru-RU");
       }
       const latest = events.slice(0,10);
@@ -164,7 +167,7 @@ async function setup() {
       const lastSync = syncs[0];
       const summary=document.querySelector("#summary");
       summary.className="summary-list";
-      summary.textContent=["Всего событий: "+events.length.toLocaleString("ru-RU"),"Открытия приложения: "+opens.toLocaleString("ru-RU"),"Завершения уроков: "+completedLessons.toLocaleString("ru-RU"),"Отправки статистики: "+syncs.length.toLocaleString("ru-RU"),"Активных ID за 7 дней: "+activeUsers.size.toLocaleString("ru-RU"),"Событий на один ID в среднем: "+average,"Последняя отправка: "+(lastSync ? (lastSync.completedCount ?? 0)+" завершённых уроков" : "ещё не было")].join("\n");
+      summary.textContent=["Всего событий: "+events.length.toLocaleString("ru-RU"),"Отправки статистики: "+syncs.length.toLocaleString("ru-RU"),"Отправки за 7 дней: "+recentSyncs.length.toLocaleString("ru-RU"),"Уроков по последней отправке каждого ID: "+completedLessons.toLocaleString("ru-RU"),"Активных ID за 7 дней: "+activeUsers.size.toLocaleString("ru-RU"),"Событий на один ID в среднем: "+average,"Последняя отправка: "+(lastSync ? (lastSync.completedCount ?? 0)+" завершённых уроков" : "ещё не было")].join("\n");
       updated.textContent="Событий загружено: "+events.length.toLocaleString("ru-RU")+(events.length===5000?" (последние 5 000; выборка ограничена)":"")+". Обновлено: "+new Date().toLocaleString("ru-RU");
     } catch (error) {
       setDashboardError(readableAuthError(error));
