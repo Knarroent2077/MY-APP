@@ -4,21 +4,27 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.admin == true; }
 
-    // Only the owner can read or update their own profile/progress.
     match /users/{userId} {
       allow read, create, update: if signedIn() && request.auth.uid == userId;
       allow delete: if false;
     }
 
-    // Aggregates are written only by trusted server code and readable only by admins.
+    // Events contain only anonymous UID, event type, optional lesson ID and server time.
+    // Users may create their own events only; only admins may read them.
+    match /events/{eventId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'eventType', 'lessonId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.eventType in ['app_open', 'lesson_completed']
+        && request.resource.data.createdAt == request.time
+        && (!('lessonId' in request.resource.data) || request.resource.data.lessonId is string);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /adminMetrics/{document=**} {
       allow read: if isAdmin();
       allow write: if false;
-    }
-
-    // Raw telemetry is never publicly readable or client-writable by default.
-    match /events/{eventId} {
-      allow read, write: if false;
     }
 
     match /{document=**} {
