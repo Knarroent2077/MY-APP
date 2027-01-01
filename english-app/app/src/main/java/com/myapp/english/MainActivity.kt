@@ -318,11 +318,16 @@ fun EnglishQuestApp(){
             }
         }
         Spacer(Modifier.weight(1f))
-        Button(onClick={
-            if(!checked){checked=true;if(right)correct++}
-            else if(index<lesson.questions.lastIndex){index++;selected=-1;checked=false}
-            else finish()
-        },enabled=selected>=0||checked,Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(15.dp)){
+        Button(
+            onClick={
+                if(!checked){checked=true;if(right)correct++}
+                else if(index<lesson.questions.lastIndex){index++;selected=-1;checked=false}
+                else finish()
+            },
+            enabled=selected>=0||checked,
+            modifier=Modifier.fillMaxWidth().height(52.dp),
+            shape=RoundedCornerShape(15.dp)
+        ){
             Text(if(!checked)"Проверить" else if(index<lesson.questions.lastIndex)"Продолжить" else "Завершить урок")
         }
         Text("Правильных ответов: $correct",Modifier.align(Alignment.CenterHorizontally).padding(top=8.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
