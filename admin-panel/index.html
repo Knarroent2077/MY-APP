@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102f2b"><title>English Quest · Admin</title>
-  <link rel="stylesheet" href="./style.css?v=20270101-5">
+  <link rel="stylesheet" href="./style.css?v=20270101-6">
 </head>
 <body>
   <main class="shell">
@@ -22,12 +22,12 @@
       <p class="foot">Сбор статистики должен быть включён в приложении с уведомлением пользователя. Точная геолокация не собирается.</p>
     </section>
   </main>
-  <script src="./firebase-config.js?v=20270101-5"></script>
+  <script src="./firebase-config.js?v=20270101-6"></script>
   <script>
     document.querySelector("#loginBtn").addEventListener("click", function () {
       const box = document.querySelector("#loginError");
       if (box && !box.textContent) box.textContent = "Панель загружается. Если это сообщение не сменилось, скрипт входа не загрузился — обновите страницу.";
     });
   </script>
-  <script type="module" src="./app.js?v=20270101-5"></script>
+  <script type="module" src="./app.js?v=20270101-6" onerror="document.querySelector('#loginError').textContent='Не удалось загрузить app.js. Проверьте подключение к интернету и доступ к gstatic.com.';"></script>
 </body></html>
