@@ -1,0 +1,47 @@
+name: Deploy Firebase Hosting
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "admin-panel/**"
+      - "firebase.json"
+      - ".github/workflows/firebase-hosting.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "admin-panel/**"
+      - "firebase.json"
+      - ".github/workflows/firebase-hosting.yml"
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  deploy_preview:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ENGLISH_QUEST_F2B7B }}
+          projectId: english-quest-f2b7b
+          channelId: preview-${{ github.run_number }}
+
+  deploy_live:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ENGLISH_QUEST_F2B7B }}
+          projectId: english-quest-f2b7b
+          channelId: live

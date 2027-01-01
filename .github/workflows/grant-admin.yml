@@ -1,0 +1,45 @@
+name: Grant English Quest administrator
+
+on:
+  workflow_dispatch:
+    inputs:
+      admin_email:
+        description: Verified Google account email to grant admin access
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  grant-admin:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set the administrator custom claim
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ENGLISH_QUEST_F2B7B }}
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+        run: |
+          set -euo pipefail
+          npm init -y >/dev/null
+          npm install --no-save firebase-admin@13.0.2
+          node <<'NODE'
+          const admin = require('firebase-admin');
+          const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+          if (!email || !email.includes('@')) throw new Error('A valid admin email is required.');
+          const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
+          if (!serviceAccount.project_id || serviceAccount.project_id !== 'english-quest-f2b7b') {
+            throw new Error('The deployment credential is missing or belongs to the wrong Firebase project.');
+          }
+          admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+          (async () => {
+            const user = await admin.auth().getUserByEmail(email);
+            if (!user.emailVerified) throw new Error('The Google account email must be verified before admin access is granted.');
+            await admin.auth().setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
+            console.log('Administrator claim successfully assigned to verified account. UID:', user.uid);
+          })().then(() => process.exit(0)).catch(error => {
+            console.error(error.message || 'Unable to assign administrator claim.');
+            process.exit(1);
+          });
+          NODE

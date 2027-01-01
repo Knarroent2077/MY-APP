@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "170306099888",
+    "project_id": "english-quest-f2b7b",
+    "storage_bucket": "english-quest-f2b7b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:170306099888:android:62ac147cfdb8ad147b3975",
+        "android_client_info": {
+          "package_name": "com.myapp.english"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCaht_KHPz2FB232W_v6vx56r723dQil_g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
