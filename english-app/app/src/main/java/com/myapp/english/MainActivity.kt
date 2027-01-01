@@ -27,6 +27,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -85,7 +87,7 @@ fun EnglishQuestApp(){
                         Tab.PROFILE->ProfileScreen(p,{store.saveName(it);refresh()},{settings=true},{tab=Tab.HOME})
                     }
                     }
-                    NavigationBar(containerColor=Color.White){
+                    NavigationBar(containerColor=Color(0xFFF8FCFF)){
                         Tab.values().forEach{item->
                             val icon=when(item){Tab.HOME->Icons.Rounded.Home;Tab.LEARN->Icons.Rounded.Route;Tab.DICT->Icons.Rounded.MenuBook;Tab.REVIEW->Icons.Rounded.Replay;Tab.PROFILE->Icons.Rounded.Person}
                             NavigationBarItem(selected=tab==item,onClick={tab=item},icon={Icon(icon,item.label)},label={Text(item.label,fontSize=9.sp)})
@@ -99,21 +101,23 @@ fun EnglishQuestApp(){
 }
 
 @Composable private fun WinterBackdrop(page:String){
-    val fox = when(page){
-        "HOME" -> "🦊"
-        "LEARN" -> "🦊🎓"
-        "DICT" -> "🦊📚"
-        "REVIEW" -> "🦊⭐"
-        "PROFILE" -> "🦊🎅"
-        "lesson" -> "🦊🎁"
-        else -> "🦊❄️"
+    val fox=when(page){
+        "HOME"->"🦊🎅";"LEARN"->"🦊🎓";"DICT"->"🦊📚";"REVIEW"->"🦊⭐";"PROFILE"->"🦊🎄";"lesson"->"🦊🎁";else->"🦊❄️"
     }
-    Box(Modifier.fillMaxSize()){
-        Text("❄️",Modifier.align(Alignment.TopStart).padding(start=9.dp,top=8.dp),fontSize=25.sp,color=Color(0xFF9BCBFA))
-        Text("✦  ❄  ✦",Modifier.align(Alignment.TopEnd).padding(end=12.dp,top=12.dp),fontSize=18.sp,color=Color(0xFF8DBEF0))
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF064B98),Color(0xFF4E9DE0),Color(0xFFDCEEFF),Color(0xFFEAF5FF))))){
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()){
+            val points=listOf(.04f to .08f,.16f to .18f,.31f to .06f,.48f to .14f,.67f to .07f,.87f to .18f,.96f to .06f,.08f to .37f,.22f to .48f,.77f to .39f,.93f to .51f,.05f to .68f,.18f to .81f,.82f to .72f,.96f to .87f)
+            points.forEachIndexed{i,p->
+                val x=size.width*p.first;val y=size.height*p.second;val radius=if(i%3==0)4.dp.toPx() else 2.dp.toPx()
+                drawCircle(Color.White.copy(alpha=.75f),radius,Offset(x,y))
+                if(i%2==0){drawLine(Color.White.copy(alpha=.55f),Offset(x-radius*2,y),Offset(x+radius*2,y),strokeWidth=1.dp.toPx());drawLine(Color.White.copy(alpha=.55f),Offset(x,y-radius*2),Offset(x,y+radius*2),strokeWidth=1.dp.toPx())}
+            }
+        }
+        Text("❄️",Modifier.align(Alignment.TopStart).padding(start=10.dp,top=8.dp),fontSize=25.sp,color=Color.White)
+        Text("✦  ❄  ✦",Modifier.align(Alignment.TopEnd).padding(end=12.dp,top=12.dp),fontSize=18.sp,color=Color.White)
         Text("🌲",Modifier.align(Alignment.BottomStart).padding(start=4.dp,bottom=62.dp),fontSize=30.sp)
-        Text(fox,Modifier.align(if(page=="DICT"||page=="REVIEW") Alignment.BottomEnd else Alignment.TopEnd).padding(end=8.dp,bottom=if(page=="DICT"||page=="REVIEW")72.dp else 56.dp),fontSize=if(page=="lesson")26.sp else 34.sp)
-        Text("❄     ❅      ❄",Modifier.align(Alignment.BottomCenter).padding(bottom=68.dp),fontSize=17.sp,color=Color(0xFF9BCBFA))
+        Text(fox,Modifier.align(if(page=="DICT"||page=="REVIEW")Alignment.BottomEnd else Alignment.TopEnd).padding(end=8.dp,bottom=if(page=="DICT"||page=="REVIEW")72.dp else 56.dp),fontSize=36.sp)
+        Text("❄     ❅      ❄",Modifier.align(Alignment.BottomCenter).padding(bottom=68.dp),fontSize=17.sp,color=Color.White)
     }
 }
 
@@ -134,7 +138,7 @@ fun EnglishQuestApp(){
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=14.dp)){
         item{Header("Зимняя английская вселенная","Привет, "+p.name+"!","🦊🎅")}
         item{
-            Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Green)){
+            Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF0753A6))){
                 Column(Modifier.padding(20.dp)){
                     Text("❄️ Английский — шаг за шагом 🦊",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
                     Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color.White,fontSize=13.sp,modifier=Modifier.padding(top=7.dp))
