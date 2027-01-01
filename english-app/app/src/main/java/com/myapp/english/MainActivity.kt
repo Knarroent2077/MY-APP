@@ -52,26 +52,27 @@ class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{EnglishQuestApp()}}
 }
 private object QuestTelemetry {
-    fun record(context: android.content.Context, eventType:String, lessonId:String? = null) {
+    fun sendProgress(context: android.content.Context, completedCount:Int) {
         val auth = FirebaseAuth.getInstance()
-        fun reportFailure(action:String, error:Exception) {
-            Toast.makeText(context, "Статистика: $action — ${error.localizedMessage ?: "проверь подключение"}", Toast.LENGTH_LONG).show()
+        fun report(message:String) {
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
         fun write() {
             val user = auth.currentUser ?: return
             val data = hashMapOf<String, Any>(
                 "uid" to user.uid,
-                "eventType" to eventType,
+                "eventType" to "progress_sync",
+                "completedCount" to completedCount.coerceAtLeast(0),
                 "createdAt" to FieldValue.serverTimestamp()
             )
-            if (lessonId != null) data["lessonId"] = lessonId
             FirebaseFirestore.getInstance().collection("events").add(data)
-                .addOnFailureListener { reportFailure("не удалось сохранить событие", it) }
+                .addOnSuccessListener { report("Статистика отправлена в админ-панель.") }
+                .addOnFailureListener { report("Не удалось отправить статистику: ${it.localizedMessage ?: "проверь подключение"}") }
         }
         if (auth.currentUser != null) write()
         else auth.signInAnonymously()
             .addOnSuccessListener { write() }
-            .addOnFailureListener { reportFailure("не удалось создать анонимную сессию", it) }
+            .addOnFailureListener { report("Не удалось создать анонимную сессию: ${it.localizedMessage ?: "проверь подключение"}") }
     }
 }
 
@@ -82,7 +83,6 @@ fun EnglishQuestApp(){
     val ctx= LocalContext.current
     val store=remember{ProgressStore(ctx)}
     var p by remember{mutableStateOf(store.load())}
-    LaunchedEffect(p.analyticsConsent) { if (p.analyticsConsent) QuestTelemetry.record(ctx, "app_open") }
     var tab by remember{mutableStateOf(Tab.HOME)}
     var lesson by remember{mutableStateOf<Lesson?>(null)}
     var query by remember{mutableStateOf("")}
@@ -105,7 +105,7 @@ fun EnglishQuestApp(){
         Surface(Modifier.fillMaxSize(),color=Canvas){
             when{
                 lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);if(p.analyticsConsent) QuestTelemetry.record(ctx, "lesson_completed",lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
-                settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false})
+                settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false},{if(p.analyticsConsent) QuestTelemetry.sendProgress(ctx,p.completed.size) else Toast.makeText(ctx,"Сначала включи согласие на анонимную статистику.",Toast.LENGTH_LONG).show()})
                 else->Column(Modifier.fillMaxSize()){
                     Crossfade(targetState=tab,modifier=Modifier.weight(1f),animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
                     when(currentTab){
@@ -341,7 +341,7 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun SettingsScreen(p:ProgressState,back:()->Unit,goal:(Int)->Unit,animations:(Boolean)->Unit,sound:(Boolean)->Unit,analytics:(Boolean)->Unit,reset:()->Unit){
+@Composable private fun SettingsScreen(p:ProgressState,back:()->Unit,goal:(Int)->Unit,animations:(Boolean)->Unit,sound:(Boolean)->Unit,analytics:(Boolean)->Unit,reset:()->Unit,sendStats:()->Unit){
     var value by remember(p.goal){mutableIntStateOf(p.goal)}
     var confirm by remember{mutableStateOf(false)}
     Column(Modifier.fillMaxSize().padding(18.dp)){
@@ -355,6 +355,8 @@ fun EnglishQuestApp(){
                 Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Анонимная статистика",color=Ink);Text("Передаются только открытия приложения и завершения уроков. Без имени и геолокации.",color=Ink.copy(alpha=.55f),fontSize=10.sp)};Switch(p.analyticsConsent,analytics)}
             }
         }
+        Button(onClick=sendStats,modifier=Modifier.fillMaxWidth().padding(top=14.dp)){Text("Отправить статистику сейчас")}
+        Text("Данные отправятся только после нажатия кнопки: анонимный ID и количество завершённых уроков. Фото и геолокация не отправляются.",Modifier.padding(top=6.dp),color=Ink.copy(alpha=.6f),fontSize=10.sp)
         OutlinedButton(onClick={confirm=true},Modifier.fillMaxWidth().padding(top=15.dp)){Text("Сбросить учебный прогресс")}
         Text("English Quest • версия 4.0 • офлайн",Modifier.padding(top=15.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
     }
