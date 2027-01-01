@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -28,7 +29,7 @@ public partial class OverlayWindow : Window
         case "Dot": case "Precision": case "Neon": Rect(cx-thick,cy-thick,thick*2,thick*2); break;
         case "Circle": case "Circle + Dot": var e=new System.Windows.Shapes.Ellipse{Width=len*2,Height=len*2,Stroke=brush,StrokeThickness=thick};Canvas.SetLeft(e,cx-len);Canvas.SetTop(e,cy-len);DrawingCanvas.Children.Add(e); if(settings.Preset=="Circle + Dot"||settings.ShowDot)Rect(cx-thick,cy-thick,thick*2,thick*2); break;
         case "Diamond": var d=new System.Windows.Shapes.Polygon{Points=new System.Windows.Media.PointCollection{new(0,-len),new(len,0),new(0,len),new(-len,0)},Stroke=brush,StrokeThickness=thick};d.RenderTransform=new TranslateTransform(cx,cy);DrawingCanvas.Children.Add(d);break;
-        case "Square": case "Hollow Square": var q=new System.Windows.Shapes.Rectangle{Width=len*2,Height=len*2,Stroke=brush,StrokeThickness=thick,Fill=Brushes.Transparent};Canvas.SetLeft(q,cx-len);Canvas.SetTop(q,cy-len);DrawingCanvas.Children.Add(q);break;
+        case "Square": case "Hollow Square": var q=new System.Windows.Shapes.Rectangle{Width=len*2,Height=len*2,Stroke=brush,StrokeThickness=thick,Fill=System.Windows.Media.Brushes.Transparent};Canvas.SetLeft(q,cx-len);Canvas.SetTop(q,cy-len);DrawingCanvas.Children.Add(q);break;
         default:
             if(settings.Preset=="Four Dots"){foreach(var (x,y) in new[]{(-gap*1.5,0d),(gap*1.5,0d),(0d,-gap*1.5),(0d,gap*1.5)})Rect(cx+x-thick,cy+y-thick,thick*2,thick*2);}
             else {Rect(cx-gap-len,cy-thick/2,len,thick);Rect(cx+gap,cy-thick/2,len,thick);Rect(cx-thick/2,cy-gap-len,thick,len);Rect(cx-thick/2,cy+gap,thick,len);}
