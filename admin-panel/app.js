@@ -21,7 +21,7 @@ function readableAuthError(error) {
     return "Браузер не сохранил состояние входа Google. Откройте панель во внешнем Chrome, разрешите cookies и хранилище сайта, затем попробуйте снова.";
   }
   if (code.includes("popup-blocked")) {
-    return "Браузер заблокировал окно Google. Разрешите всплывающие окна для этой страницы и повторите вход.";
+    return "Браузер заблокировал вход Google. Попробуйте открыть панель во внешнем браузере.";
   }
   if (code.includes("unauthorized-domain")) {
     return "Домен панели не разрешён в Firebase Authentication → Settings → Authorized domains.";
@@ -46,7 +46,7 @@ async function setup() {
   ]);
   const {
     getAuth, onAuthStateChanged, GoogleAuthProvider,
-    signInWithPopup, signOut, setPersistence, browserLocalPersistence
+    signInWithRedirect, getRedirectResult, signOut, setPersistence, browserLocalPersistence
   } = authSdk;
   const { getFirestore, doc, getDoc } = firestoreSdk;
 
@@ -64,17 +64,23 @@ async function setup() {
     return;
   }
 
+  // Complete any pending Google redirect before enabling another sign-in.
+  try {
+    await getRedirectResult(auth);
+  } catch (error) {
+    setLoginError(readableAuthError(error));
+  }
+
   setLoginError("");
   loginBtn.disabled = false;
 
   loginBtn.onclick = async () => {
     loginBtn.disabled = true;
-    setLoginError("");
+    setLoginError("Переходим к безопасному входу Google…");
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithRedirect(auth, new GoogleAuthProvider());
     } catch (error) {
       setLoginError(readableAuthError(error));
-    } finally {
       loginBtn.disabled = false;
     }
   };
