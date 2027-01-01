@@ -14,5 +14,5 @@ public sealed class CrosshairSettings
     public bool Dynamic { get; set; }
     public bool ShowCrosshair { get; set; } = true;
     public bool StartWithWindows { get; set; }
-    public System.Windows.Media.Color Color => (System.Windows.Media.Color)ColorConverter.ConvertFromString(ColorHex);
+    public System.Windows.Media.Color Color => (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(ColorHex);
 }
