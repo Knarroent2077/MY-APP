@@ -104,7 +104,7 @@ fun EnglishQuestApp(){
     MaterialTheme(colorScheme=lightColorScheme(primary=Green,secondary=Color(0xFF69A9D8),background=Canvas,surface=Color.White)){
         Surface(Modifier.fillMaxSize(),color=Canvas){
             when{
-                lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);if(p.analyticsConsent) QuestTelemetry.record(ctx, "lesson_completed",lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
+                lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
                 settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false},{if(p.analyticsConsent) QuestTelemetry.sendProgress(ctx,p.completed.size) else Toast.makeText(ctx,"Сначала включи согласие на анонимную статистику.",Toast.LENGTH_LONG).show()})
                 else->Column(Modifier.fillMaxSize()){
                     Crossfade(targetState=tab,modifier=Modifier.weight(1f),animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
