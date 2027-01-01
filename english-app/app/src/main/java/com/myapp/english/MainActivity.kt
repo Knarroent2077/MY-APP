@@ -298,7 +298,7 @@ fun EnglishQuestApp(){
             }
         }
         OutlinedButton(onClick={confirm=true},Modifier.fillMaxWidth().padding(top=15.dp)){Text("Сбросить учебный прогресс")}
-        Text("English Quest • версия 3.0 • офлайн",Modifier.padding(top=15.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
+        Text("English Quest • версия 4.0 • офлайн",Modifier.padding(top=15.dp),color=Ink.copy(alpha=.5f),fontSize=11.sp)
     }
     if(confirm) AlertDialog(onDismissRequest={confirm=false},title={Text("Сбросить прогресс?")},text={Text("Удалятся XP, завершённые уроки, избранное и история повторения. Имя останется.")},
         confirmButton={TextButton(onClick={confirm=false;reset()}){Text("Сбросить")}},dismissButton={TextButton(onClick={confirm=false}){Text("Отмена")}})
