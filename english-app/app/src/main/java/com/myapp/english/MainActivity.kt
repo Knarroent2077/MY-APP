@@ -70,10 +70,10 @@ fun EnglishQuestApp(){
                 else->Column(Modifier.fillMaxSize()){
                     when(tab){
                         Tab.HOME->HomeScreen(p,{lesson=CourseContent.lessons.firstOrNull{it.id !in p.completed}?:CourseContent.lessons.first()},{tab=Tab.LEARN},{tab=Tab.REVIEW})
-                        Tab.LEARN->LearnScreen(p,grammar,{grammar=it},{lesson=it})
-                        Tab.DICT->DictionaryScreen(query,{query=it},p,{store.favorite(it);refresh()},{speak(it)})
-                        Tab.REVIEW->ReviewScreen(p,{id,knew->store.reviewed(id,knew);refresh()},{speak(it)})
-                        Tab.PROFILE->ProfileScreen(p,{store.saveName(it);refresh()},{settings=true})
+                        Tab.LEARN->LearnScreen(p,grammar,{grammar=it},{lesson=it},{tab=Tab.HOME})
+                        Tab.DICT->DictionaryScreen(query,{query=it},p,{store.favorite(it);refresh()},{speak(it)},{tab=Tab.HOME})
+                        Tab.REVIEW->ReviewScreen(p,{id,knew->store.reviewed(id,knew);refresh()},{speak(it)},{tab=Tab.HOME})
+                        Tab.PROFILE->ProfileScreen(p,{store.saveName(it);refresh()},{settings=true},{tab=Tab.HOME})
                     }
                     NavigationBar(containerColor=Color.White){
                         Tab.values().forEach{item->
@@ -87,10 +87,10 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun Header(k:String,t:String,e:String){
+@Composable private fun Header(k:String,t:String,e:String,onBack:(()->Unit)?=null){
     Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=15.dp)){
         Text(k.uppercase(),color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.3.sp)
-        Row(verticalAlignment=Alignment.CenterVertically){Text(t,Modifier.weight(1f),color=Ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold);Text(e,fontSize=29.sp)}
+        Row(verticalAlignment=Alignment.CenterVertically){if(onBack!=null) IconButton(onClick=onBack){Icon(Icons.Rounded.ArrowBack,"Назад",tint=Ink)};Text(t,Modifier.weight(1f),color=Ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold);Text(e,fontSize=29.sp)}
     }
 }
 @Composable private fun Metric(v:String,l:String,c:Color,m:Modifier=Modifier){
@@ -137,11 +137,11 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun LearnScreen(p:ProgressState,grammar:Boolean,toggle:(Boolean)->Unit,open:(Lesson)->Unit){
+@Composable private fun LearnScreen(p:ProgressState,grammar:Boolean,toggle:(Boolean)->Unit,open:(Lesson)->Unit,back:()->Unit){
     var showSentence by remember { mutableStateOf(false) }
     BackHandler(enabled=showSentence){ showSentence=false }
     Column(Modifier.fillMaxSize()){
-        Header("Курс от нуля до C1","Обучение","🧭")
+        Header("Курс от нуля до C1","Обучение","🧭",back)
         OutlinedButton(onClick={showSentence=true},modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)){ Text("🧩 Тренажёр составления предложений") }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal=16.dp)){
             SegmentedButton(selected=!grammar,onClick={toggle(false)},shape=SegmentedButtonDefaults.itemShape(0,2)){Text("Уроки")}
@@ -184,10 +184,10 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun DictionaryScreen(query:String,onQuery:(String)->Unit,p:ProgressState,favorite:(String)->Unit,speak:(String)->Unit){
+@Composable private fun DictionaryScreen(query:String,onQuery:(String)->Unit,p:ProgressState,favorite:(String)->Unit,speak:(String)->Unit,back:()->Unit){
     val list=remember(query){CourseContent.words.filter{query.isBlank()||it.en.contains(query,true)||it.ru.contains(query,true)||it.topic.contains(query,true)}}
     Column(Modifier.fillMaxSize()){
-        Header("Локальная база слов","Словарь","📚")
+        Header("Локальная база слов","Словарь","📚",back)
         OutlinedTextField(query,onQuery,Modifier.fillMaxWidth().padding(horizontal=15.dp),placeholder={Text("Найти слово или перевод")},leadingIcon={Icon(Icons.Rounded.Search,null)},singleLine=true)
         Text(list.size.toString()+" слов • "+p.favorites.size+" в избранном",Modifier.padding(15.dp),color=Ink.copy(alpha=.55f),fontSize=11.sp)
         LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
@@ -211,11 +211,11 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun ReviewScreen(p:ProgressState,mark:(String,Boolean)->Unit,speak:(String)->Unit){
+@Composable private fun ReviewScreen(p:ProgressState,mark:(String,Boolean)->Unit,speak:(String)->Unit,back:()->Unit){
     val now=System.currentTimeMillis()
     val list=CourseContent.words.filter{p.reviewDue.containsKey(it.id) && (p.reviewDue[it.id]?:Long.MAX_VALUE)<=now}
     Column(Modifier.fillMaxSize()){
-        Header("Закрепляй знания","Повторение","🧠")
+        Header("Закрепляй знания","Повторение","🧠",back)
         Text("Покажи перевод, вспомни слово и отметь, если знаешь его.",Modifier.padding(horizontal=18.dp),color=Ink.copy(alpha=.6f),fontSize=12.sp)
         if(list.isEmpty()) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("На сегодня повторение завершено! Новые карточки появятся по расписанию. 🌟",Modifier.padding(25.dp),color=Ink)}
         else LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
@@ -240,10 +240,10 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun ProfileScreen(p:ProgressState,save:(String)->Unit,settings:()->Unit){
+@Composable private fun ProfileScreen(p:ProgressState,save:(String)->Unit,settings:()->Unit,back:()->Unit){
     var name by remember(p.name){mutableStateOf(p.name)}
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=15.dp)){
-        item{Header("Твои результаты","Профиль","🏆")}
+        item{Header("Твои результаты","Профиль","🏆",back)}
         item{
             Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){
                 Column(Modifier.padding(16.dp)){
