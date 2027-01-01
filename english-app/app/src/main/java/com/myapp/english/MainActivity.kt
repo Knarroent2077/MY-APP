@@ -44,13 +44,32 @@ private val Peach=Color(0xFFFFEEDC)
 class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{EnglishQuestApp()}}
 }
+private object QuestTelemetry {
+    fun record(eventType:String, lessonId:String? = null) {
+        val auth = FirebaseAuth.getInstance()
+        fun write() {
+            val user = auth.currentUser ?: return
+            val data = hashMapOf<String, Any>(
+                "uid" to user.uid,
+                "eventType" to eventType,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            if (lessonId != null) data["lessonId"] = lessonId
+            FirebaseFirestore.getInstance().collection("events").add(data)
+        }
+        if (auth.currentUser != null) write()
+        else auth.signInAnonymously().addOnSuccessListener { write() }
+    }
+}
+
 private enum class Tab(val label:String){HOME("Главная"),LEARN("Обучение"),DICT("Словарь"),REVIEW("Повторение"),PROFILE("Профиль")}
 
 @Composable
 fun EnglishQuestApp(){
     val ctx= LocalContext.current
     val store=remember{ProgressStore(ctx)}
-    var p by remember{mutableStateOf(store.load())}\n    LaunchedEffect(p.analyticsConsent) { if (p.analyticsConsent) QuestTelemetry.record("app_open") }
+    var p by remember{mutableStateOf(store.load())}
+    LaunchedEffect(p.analyticsConsent) { if (p.analyticsConsent) QuestTelemetry.record("app_open") }
     var tab by remember{mutableStateOf(Tab.HOME)}
     var lesson by remember{mutableStateOf<Lesson?>(null)}
     var query by remember{mutableStateOf("")}
@@ -73,7 +92,7 @@ fun EnglishQuestApp(){
         Surface(Modifier.fillMaxSize(),color=Canvas){
             when{
                 lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);if(p.analyticsConsent) QuestTelemetry.record("lesson_completed",lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
-                settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh();if(it) QuestTelemetry.record("app_open")},{store.reset();refresh();settings=false})
+                settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false})
                 else->Column(Modifier.fillMaxSize()){
                     Crossfade(targetState=tab,animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
                     when(currentTab){
@@ -299,7 +318,8 @@ fun EnglishQuestApp(){
                 Text("Ежедневная цель: $value минут",color=Ink,fontWeight=FontWeight.Bold)
                 Slider(value=value.toFloat(),onValueChange={value=it.toInt()},valueRange=5f..30f,steps=4,onValueChangeFinished={goal(value)})
                 Row(verticalAlignment=Alignment.CenterVertically){Text("Анимации",Modifier.weight(1f),color=Ink);Switch(p.animations,animations)}
-                Row(verticalAlignment=Alignment.CenterVertically){Text("Звуковое произношение",Modifier.weight(1f),color=Ink);Switch(p.sound,sound)}\n                Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Анонимная статистика",color=Ink);Text("Передаются только открытия приложения и завершения уроков. Без имени и геолокации.",color=Ink.copy(alpha=.55f),fontSize=10.sp)};Switch(p.analyticsConsent,analytics)}
+                Row(verticalAlignment=Alignment.CenterVertically){Text("Звуковое произношение",Modifier.weight(1f),color=Ink);Switch(p.sound,sound)}
+                Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Анонимная статистика",color=Ink);Text("Передаются только открытия приложения и завершения уроков. Без имени и геолокации.",color=Ink.copy(alpha=.55f),fontSize=10.sp)};Switch(p.analyticsConsent,analytics)}
             }
         }
         OutlinedButton(onClick={confirm=true},Modifier.fillMaxWidth().padding(top=15.dp)){Text("Сбросить учебный прогресс")}
