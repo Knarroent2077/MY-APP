@@ -45,8 +45,11 @@ class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{EnglishQuestApp()}}
 }
 private object QuestTelemetry {
-    fun record(eventType:String, lessonId:String? = null) {
+    fun record(context: android.content.Context, eventType:String, lessonId:String? = null) {
         val auth = FirebaseAuth.getInstance()
+        fun reportFailure(action:String, error:Exception) {
+            Toast.makeText(context, "Статистика: $action — ${error.localizedMessage ?: "проверь подключение"}", Toast.LENGTH_LONG).show()
+        }
         fun write() {
             val user = auth.currentUser ?: return
             val data = hashMapOf<String, Any>(
@@ -56,9 +59,12 @@ private object QuestTelemetry {
             )
             if (lessonId != null) data["lessonId"] = lessonId
             FirebaseFirestore.getInstance().collection("events").add(data)
+                .addOnFailureListener { reportFailure("не удалось сохранить событие", it) }
         }
         if (auth.currentUser != null) write()
-        else auth.signInAnonymously().addOnSuccessListener { write() }
+        else auth.signInAnonymously()
+            .addOnSuccessListener { write() }
+            .addOnFailureListener { reportFailure("не удалось создать анонимную сессию", it) }
     }
 }
 
@@ -69,7 +75,7 @@ fun EnglishQuestApp(){
     val ctx= LocalContext.current
     val store=remember{ProgressStore(ctx)}
     var p by remember{mutableStateOf(store.load())}
-    LaunchedEffect(p.analyticsConsent) { if (p.analyticsConsent) QuestTelemetry.record("app_open") }
+    LaunchedEffect(p.analyticsConsent) { if (p.analyticsConsent) QuestTelemetry.record(ctx, "app_open") }
     var tab by remember{mutableStateOf(Tab.HOME)}
     var lesson by remember{mutableStateOf<Lesson?>(null)}
     var query by remember{mutableStateOf("")}
@@ -91,7 +97,7 @@ fun EnglishQuestApp(){
     MaterialTheme(colorScheme=lightColorScheme(primary=Green,secondary=Color(0xFF69A9D8),background=Canvas,surface=Color.White)){
         Surface(Modifier.fillMaxSize(),color=Canvas){
             when{
-                lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);if(p.analyticsConsent) QuestTelemetry.record("lesson_completed",lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
+                lesson!=null->LessonScreen(lesson!!,p.animations,{lesson=null},{store.complete(lesson!!.id);if(p.analyticsConsent) QuestTelemetry.record(ctx, "lesson_completed",lesson!!.id);refresh();lesson=null;tab=Tab.HOME})
                 settings->SettingsScreen(p,{settings=false},{store.goal(it);refresh()},{store.animations(it);refresh()},{store.sound(it);refresh()},{store.analyticsConsent(it);refresh()},{store.reset();refresh();settings=false})
                 else->Column(Modifier.fillMaxSize()){
                     Crossfade(targetState=tab,modifier=Modifier.weight(1f),animationSpec=tween(durationMillis=if(p.animations)180 else 0),label="main-tab"){ currentTab ->
