@@ -53,6 +53,7 @@ fun EnglishQuestApp(){
     DisposableEffect(tts){onDispose{tts.stop();tts.shutdown()}}
     fun refresh(){p=store.load()}
     fun speak(text:String){
+        if(!p.sound) return
         val voice=tts.voices?.firstOrNull{it.locale.language=="en" && !it.isNetworkConnectionRequired}
         if(!ttsReady || voice==null) Toast.makeText(ctx,"Офлайн-голос английского не найден. Установи английский голосовой пакет Android.",Toast.LENGTH_LONG).show()
         else {tts.voice=voice;tts.language=voice.locale;tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"eq-"+text.hashCode())}
@@ -207,7 +208,7 @@ fun EnglishQuestApp(){
 
 @Composable private fun ReviewScreen(p:ProgressState,mark:(String,Boolean)->Unit,speak:(String)->Unit){
     val now=System.currentTimeMillis()
-    val list=CourseContent.words.filter{(p.reviewDue[it.id]?:0L)<=now}
+    val list=CourseContent.words.filter{p.reviewDue.containsKey(it.id) && (p.reviewDue[it.id]?:Long.MAX_VALUE)<=now}
     Column(Modifier.fillMaxSize()){
         Header("Закрепляй знания","Повторение","🧠")
         Text("Покажи перевод, вспомни слово и отметь, если знаешь его.",Modifier.padding(horizontal=18.dp),color=Ink.copy(alpha=.6f),fontSize=12.sp)
