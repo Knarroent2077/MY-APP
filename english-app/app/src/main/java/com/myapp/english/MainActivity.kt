@@ -67,7 +67,7 @@ fun EnglishQuestApp(){
                         Tab.HOME->HomeScreen(p,{lesson=CourseContent.lessons.firstOrNull{it.id !in p.completed}?:CourseContent.lessons.first()},{tab=Tab.LEARN},{tab=Tab.REVIEW})
                         Tab.LEARN->LearnScreen(p,grammar,{grammar=it},{lesson=it})
                         Tab.DICT->DictionaryScreen(query,{query=it},p,{store.favorite(it);refresh()},{speak(it)})
-                        Tab.REVIEW->ReviewScreen(p,{store.reviewed(it);refresh()},{speak(it)})
+                        Tab.REVIEW->ReviewScreen(p,{id,knew->store.reviewed(id,knew);refresh()},{speak(it)})
                         Tab.PROFILE->ProfileScreen(p,{store.saveName(it);refresh()},{settings=true})
                     }
                     NavigationBar(containerColor=Color.White){
@@ -205,12 +205,13 @@ fun EnglishQuestApp(){
     }
 }
 
-@Composable private fun ReviewScreen(p:ProgressState,mark:(String)->Unit,speak:(String)->Unit){
-    val list=CourseContent.words.filter{it.id in p.favorites||it.id !in p.reviewed}
+@Composable private fun ReviewScreen(p:ProgressState,mark:(String,Boolean)->Unit,speak:(String)->Unit){
+    val now=System.currentTimeMillis()
+    val list=CourseContent.words.filter{(p.reviewDue[it.id]?:0L)<=now}
     Column(Modifier.fillMaxSize()){
         Header("Закрепляй знания","Повторение","🧠")
         Text("Покажи перевод, вспомни слово и отметь, если знаешь его.",Modifier.padding(horizontal=18.dp),color=Ink.copy(alpha=.6f),fontSize=12.sp)
-        if(list.isEmpty()) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("Все слова отмечены! Добавляй новые в избранное или возвращайся к урокам. 🌟",Modifier.padding(25.dp),color=Ink)}
+        if(list.isEmpty()) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("На сегодня повторение завершено! Новые карточки появятся по расписанию. 🌟",Modifier.padding(25.dp),color=Ink)}
         else LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
             items(list,key={it.id}){w->
                 var reveal by remember(w.id){mutableStateOf(false)}
@@ -224,7 +225,7 @@ fun EnglishQuestApp(){
                             IconButton(onClick={speak(w.en)}){
                                 Icon(Icons.Rounded.VolumeUp,null,tint=Color(0xFF69A9D8))
                             }
-                            if(reveal) Button(onClick={mark(w.id)}){Text("Знаю")}
+                            if(reveal) { Button(onClick={mark(w.id,true)}){Text("Знаю")} ; TextButton(onClick={mark(w.id,false)}){Text("Сложно")} }
                         }
                     }
                 }
