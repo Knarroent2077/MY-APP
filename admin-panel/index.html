@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102f2b"><title>English Quest · Admin</title>
-  <link rel="stylesheet" href="./style.css?v=20270101-9">
+  <link rel="stylesheet" href="./style.css?v=20270101-10">
 </head>
 <body>
   <main class="shell">
@@ -17,6 +17,7 @@
         <article class="metric"><span>Активные за 7 дней</span><strong id="active">—</strong><small>По событиям приложения</small></article>
         <article class="metric"><span>Открытия приложения</span><strong id="opens">—</strong><small>Всего зарегистрировано</small></article>
         <article class="metric"><span>Завершённые уроки</span><strong id="lessons">—</strong><small>Суммарно</small></article>
+        <article class="metric"><span>Отправки статистики</span><strong id="syncs">—</strong><small>По кнопке в приложении</small></article>
       </div>
       <div class="grid"><article class="panel"><h2>Активность за 7 дней</h2><div id="activity" class="empty">Сводка событий появится здесь.</div></article><article class="panel"><h2>Последние события</h2><div id="events" class="empty">Ожидаем первые события приложения.</div></article></div><div class="grid extra"><article class="panel"><h2>Популярные уроки</h2><div id="lessonStats" class="empty">Данные появятся после завершения уроков.</div></article><article class="panel"><h2>Сводка</h2><div id="summary" class="empty">Загрузка сводки…</div></article></div>
       <p class="foot">Статистика включается добровольно в настройках приложения. Панель показывает только агрегированные события: анонимный ID, тип события, ID урока и время. Фото, имя, модель телефона и геолокация не собираются.</p>
@@ -33,7 +34,7 @@
     (function () {
       const box = document.querySelector("#loginError");
       box.textContent = "Запускаем модуль входа…";
-      import("./app.js?v=20270101-9").catch(function (error) {
+      import("./app.js?v=20270101-10").catch(function (error) {
         box.textContent = "Ошибка загрузки модуля входа: " + (error && error.message ? error.message : String(error));
       });
     })();
