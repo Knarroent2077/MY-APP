@@ -9,7 +9,8 @@ const dashboardError = document.querySelector("#dashboardError");
 const updated = document.querySelector("#updated");
 let auth;
 let db;
-let currentUser;\nlet refreshTimer = null;
+let currentUser;
+let refreshTimer = null;
 
 const show = (element, visible) => element.classList.toggle("hidden", !visible);
 const setLoginError = message => { errorBox.textContent = message || ""; };
