@@ -289,25 +289,42 @@ function render(){
 function drawDrone(x,y,size,e){ctx.save();ctx.translate(x,y+Math.sin(e.phase*1.6)*size*.025);const r=size*.25;const col=e.flash>0?"#ffffff":"#ff7189";ctx.shadowColor=col;ctx.shadowBlur=22;ctx.strokeStyle=col;ctx.lineWidth=Math.max(2,size*.018);ctx.beginPath();ctx.ellipse(0,0,r*1.45,r*.63,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;const grad=ctx.createRadialGradient(-r*.3,-r*.35,r*.05,0,0,r);grad.addColorStop(0,"#e8fbff");grad.addColorStop(.24,e.flash>0?"#ffffff":"#e58a9c");grad.addColorStop(.65,"#345367");grad.addColorStop(1,"#101a2b");ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(202,235,255,.65)";ctx.lineWidth=Math.max(1,size*.012);ctx.stroke();ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,0,r*.22,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillRect(-r*.72,r*1.12,r*1.44,Math.max(2,size*.025));ctx.fillStyle="#ff748d";ctx.fillRect(-r*.72,r*1.12,r*1.44*Math.max(0,e.hp/e.max),Math.max(2,size*.025));ctx.restore();}
 function drawOrb(x,y,r){ctx.save();ctx.shadowColor="#ff657f";ctx.shadowBlur=20;const g=ctx.createRadialGradient(x-r*.25,y-r*.25,1,x,y,r);g.addColorStop(0,"#fff");g.addColorStop(.35,"#ff9aaa");g.addColorStop(1,"#d5224b");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();}
 function drawEmitter(){
- const w=weapons[currentWeapon],c=w.color,bobY=Math.sin(bob)*H*.007,scale=H/700;
- // Abstract science-fiction pulse projector: no real-world firearm components or silhouette.
- ctx.save();ctx.translate(W*.72,H*.99+bobY);ctx.scale(scale,scale);ctx.rotate(-.08);ctx.lineJoin="round";ctx.lineCap="round";
- const shell=ctx.createLinearGradient(-55,-210,65,8);shell.addColorStop(0,"#aabdc3");shell.addColorStop(.28,"#506d7a");shell.addColorStop(.58,"#263e4d");shell.addColorStop(1,"#101a25");
- ctx.fillStyle=shell;ctx.strokeStyle="#b9d1d6";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(-44,-190);ctx.quadraticCurveTo(-40,-232,0,-245);ctx.quadraticCurveTo(49,-231,57,-185);ctx.lineTo(43,-118);ctx.quadraticCurveTo(52,-80,31,-43);ctx.lineTo(45,-2);ctx.quadraticCurveTo(5,15,-32,-5);ctx.lineTo(-18,-49);ctx.quadraticCurveTo(-57,-98,-44,-190);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle="#132b39";ctx.strokeStyle="#7897a4";ctx.lineWidth=2;
- ctx.beginPath();ctx.ellipse(6,-202,32,28,0,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=30;ctx.beginPath();ctx.ellipse(6,-202,18,16,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- ctx.fillStyle="rgba(235,255,255,.92)";ctx.beginPath();ctx.ellipse(6,-205,7,8,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="rgba(208,236,242,.5)";ctx.lineWidth=3;
- for(let n=0;n<4;n++){ctx.beginPath();ctx.moveTo(-38+n*4,-164+n*14);ctx.lineTo(-20+n*4,-157+n*14);ctx.stroke();}
- ctx.fillStyle="#152734";ctx.strokeStyle="#9bbac4";ctx.lineWidth=2;
- ctx.beginPath();ctx.roundRect(-22,-104,49,60,11);ctx.fill();ctx.stroke();
- ctx.fillStyle=c;ctx.globalAlpha=.72;ctx.shadowColor=c;ctx.shadowBlur=14;ctx.fillRect(-13,-91,31,5);ctx.globalAlpha=1;ctx.shadowBlur=0;
- ctx.fillStyle="#314d5b";ctx.strokeStyle="#b4ccd2";ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(-29,-32);ctx.quadraticCurveTo(-4,-15,28,-30);ctx.lineTo(44,23);ctx.quadraticCurveTo(2,44,-34,22);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle=c;ctx.lineWidth=4;ctx.shadowColor=c;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(4,-202,25,-.8,.8);ctx.stroke();ctx.shadowBlur=0;
- if(muzzle>0){ctx.globalAlpha=muzzle/.12;ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=45;ctx.beginPath();ctx.arc(6,-257,17+12*muzzle/.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;}
+ const w=weapons[currentWeapon],c=w.color;
+ const bobY=Math.sin(bob)*H*.007,scale=H/700;
+ // Clearly toy-like arcade prop: smooth bright plastic, oversized shapes and orange safety cap.
+ ctx.save();ctx.translate(W*.72,H*.99+bobY);ctx.scale(scale,scale);ctx.rotate(-.045);
+ ctx.lineJoin="round";ctx.lineCap="round";
+ let g=ctx.createLinearGradient(55,-145,145,-45);
+ g.addColorStop(0,"#ffcf70");g.addColorStop(.45,"#f29a4f");g.addColorStop(1,"#b95d42");
+ ctx.fillStyle=g;ctx.strokeStyle="rgba(255,244,204,.85)";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(53,-143);ctx.quadraticCurveTo(85,-157,126,-143);ctx.quadraticCurveTo(150,-129,147,-100);ctx.quadraticCurveTo(145,-81,116,-79);ctx.lineTo(78,-91);ctx.lineTo(55,-111);ctx.closePath();ctx.fill();ctx.stroke();
+ g=ctx.createLinearGradient(-55,-185,60,-55);g.addColorStop(0,"#b9ffff");g.addColorStop(.25,"#55efff");g.addColorStop(.7,"#238fae");g.addColorStop(1,"#14506f");
+ ctx.fillStyle=g;ctx.strokeStyle="#d8ffff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-52,-159);ctx.quadraticCurveTo(-43,-185,-12,-181);ctx.lineTo(58,-161);ctx.quadraticCurveTo(77,-151,76,-126);ctx.lineTo(58,-83);ctx.quadraticCurveTo(20,-68,-28,-91);ctx.lineTo(-56,-119);ctx.closePath();ctx.fill();ctx.stroke();
+ g=ctx.createLinearGradient(-152,-153,-142,-108);g.addColorStop(0,"#f4fbff");g.addColorStop(.35,"#8ac9d4");g.addColorStop(1,"#2c6e83");
+ ctx.fillStyle=g;ctx.strokeStyle="#e4ffff";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.roundRect(-145,-147,91,37,13);ctx.fill();ctx.stroke();
+ ctx.fillStyle="#ff713f";ctx.strokeStyle="#ffe0a2";ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(-157,-151,19,45,8);ctx.fill();ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillRect(-151,-143,5,28);
+ g=ctx.createLinearGradient(-112,-160,-70,-105);g.addColorStop(0,"#ffdb78");g.addColorStop(.55,"#ff9b4b");g.addColorStop(1,"#d95d48");
+ ctx.fillStyle=g;ctx.strokeStyle="#fff0bd";ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.roundRect(-111,-163,59,57,15);ctx.fill();ctx.stroke();
+ for(let n=0;n<4;n++){ctx.strokeStyle="rgba(128,57,46,.42)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-102+n*12,-151);ctx.lineTo(-102+n*12,-117);ctx.stroke();}
+ // Curved, oversized decorative energy cartridge, visibly toy-like.
+ g=ctx.createLinearGradient(-20,-105,34,-8);g.addColorStop(0,"#b9ffff");g.addColorStop(.4,"#55bfe0");g.addColorStop(1,"#28618d");
+ ctx.fillStyle=g;ctx.strokeStyle="#d9ffff";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-21,-113);ctx.quadraticCurveTo(2,-124,24,-108);ctx.lineTo(42,-54);ctx.quadraticCurveTo(45,-25,19,-9);ctx.quadraticCurveTo(-4,-2,-15,-28);ctx.lineTo(-31,-83);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.moveTo(-13,-97);ctx.quadraticCurveTo(1,-104,10,-96);ctx.lineTo(25,-48);ctx.quadraticCurveTo(29,-35,20,-28);ctx.lineTo(9,-43);ctx.closePath();ctx.fill();
+ g=ctx.createLinearGradient(26,-94,77,6);g.addColorStop(0,"#ffd77b");g.addColorStop(.55,"#ff9b4b");g.addColorStop(1,"#bb594b");
+ ctx.fillStyle=g;ctx.strokeStyle="#fff0bd";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(25,-108);ctx.quadraticCurveTo(52,-114,69,-92);ctx.lineTo(80,-29);ctx.quadraticCurveTo(76,-7,51,-3);ctx.quadraticCurveTo(35,-5,32,-26);ctx.closePath();ctx.fill();ctx.stroke();
+ // Friendly star decal and bright molded lines.
+ ctx.save();ctx.translate(3,-143);ctx.fillStyle="#fff6c4";ctx.strokeStyle="#fff";ctx.lineWidth=1.5;
+ ctx.beginPath();for(let i=0;i<10;i++){const rr=i%2?7:15,ang=-Math.PI/2+i*Math.PI/5,px=Math.cos(ang)*rr,py=Math.sin(ang)*rr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ ctx.fillStyle="rgba(255,255,255,.65)";ctx.beginPath();ctx.roundRect(16,-170,27,6,3);ctx.fill();ctx.beginPath();ctx.roundRect(21,-159,21,4,2);ctx.fill();
+ ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=15;ctx.beginPath();ctx.roundRect(-3,-102,28,8,4);ctx.fill();ctx.shadowBlur=0;
+ if(muzzle>0){ctx.globalAlpha=muzzle/.12;ctx.fillStyle="#ffb24d";ctx.shadowColor="#ff8a43";ctx.shadowBlur=28;ctx.beginPath();ctx.arc(-157,-128,12+10*muzzle/.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;}
  ctx.restore();
 }
 function drawReticle(){const s=hitMarker>0?7:4;const col=hitMarker>0?"#ffe28a":"rgba(205,255,255,.8)";ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2-s*2,H/2);ctx.lineTo(W/2-s*.55,H/2);ctx.moveTo(W/2+s*.55,H/2);ctx.lineTo(W/2+s*2,H/2);ctx.moveTo(W/2,H/2-s*2);ctx.lineTo(W/2,H/2-s*.55);ctx.moveTo(W/2,H/2+s*.55);ctx.lineTo(W/2,H/2+s*2);ctx.stroke();}
