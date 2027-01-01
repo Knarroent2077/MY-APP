@@ -352,7 +352,7 @@ fun EnglishQuestApp(){
                 Slider(value=value.toFloat(),onValueChange={value=it.toInt()},valueRange=5f..30f,steps=4,onValueChangeFinished={goal(value)})
                 Row(verticalAlignment=Alignment.CenterVertically){Text("Анимации",Modifier.weight(1f),color=Ink);Switch(p.animations,animations)}
                 Row(verticalAlignment=Alignment.CenterVertically){Text("Звуковое произношение",Modifier.weight(1f),color=Ink);Switch(p.sound,sound)}
-                Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Анонимная статистика",color=Ink);Text("Передаются только открытия приложения и завершения уроков. Без имени и геолокации.",color=Ink.copy(alpha=.55f),fontSize=10.sp)};Switch(p.analyticsConsent,analytics)}
+                Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Анонимная статистика",color=Ink);Text("Разрешает отправить анонимный ID и число завершённых уроков только по нажатию кнопки ниже. Без имени, фото и геолокации.",color=Ink.copy(alpha=.55f),fontSize=10.sp)};Switch(p.analyticsConsent,analytics)}
             }
         }
         Button(onClick=sendStats,modifier=Modifier.fillMaxWidth().padding(top=14.dp)){Text("Отправить статистику сейчас")}
