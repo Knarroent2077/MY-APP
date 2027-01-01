@@ -15,6 +15,20 @@ const show = (element, visible) => element.classList.toggle("hidden", !visible);
 const setLoginError = message => { errorBox.textContent = message || ""; };
 const setDashboardError = message => { dashboardError.textContent = message || ""; };
 
+function readableAuthError(error) {
+  const code = error?.code || "";
+  if (code.includes("missing-initial-state") || code.includes("web-storage-unsupported")) {
+    return "Браузер не сохранил состояние входа Google. Откройте панель во внешнем Chrome, разрешите cookies и хранилище сайта, затем попробуйте снова.";
+  }
+  if (code.includes("popup-blocked")) {
+    return "Браузер заблокировал вход Google. Попробуйте открыть панель во внешнем браузере.";
+  }
+  if (code.includes("unauthorized-domain")) {
+    return "Домен панели не разрешён в Firebase Authentication → Settings → Authorized domains.";
+  }
+  return error?.message || "Не удалось выполнить вход. Проверьте подключение и настройки браузера.";
+}
+
 async function setup() {
   if (!firebaseConfig) {
     setLoginError("Не найдена веб-конфигурация Firebase. Панель пока находится в режиме настройки.");
@@ -22,26 +36,47 @@ async function setup() {
     return;
   }
 
+  loginBtn.disabled = true;
+  setLoginError("Подключаем безопасный вход…");
+
   const [{ initializeApp }, authSdk, firestoreSdk] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js"),
     import("https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js"),
     import("https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js")
   ]);
-  const { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } = authSdk;
+  const {
+    getAuth, onAuthStateChanged, GoogleAuthProvider,
+    signInWithRedirect, getRedirectResult, signOut, setPersistence, browserLocalPersistence
+  } = authSdk;
   const { getFirestore, doc, getDoc } = firestoreSdk;
 
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
 
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+  } catch (error) {
+    setLoginError(readableAuthError(error));
+    loginBtn.disabled = false;
+    return;
+  }
+
+  try {
+    await getRedirectResult(auth);
+    setLoginError("");
+  } catch (error) {
+    setLoginError(readableAuthError(error));
+  }
+  loginBtn.disabled = false;
+
   loginBtn.onclick = async () => {
     loginBtn.disabled = true;
-    setLoginError("");
+    setLoginError("Переходим к безопасному входу Google…");
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithRedirect(auth, new GoogleAuthProvider());
     } catch (error) {
-      setLoginError(error?.message || "Не удалось выполнить вход через Google.");
-    } finally {
+      setLoginError(readableAuthError(error));
       loginBtn.disabled = false;
     }
   };
@@ -50,7 +85,7 @@ async function setup() {
     try {
       await signOut(auth);
     } catch (error) {
-      setDashboardError(error?.message || "Не удалось выйти из аккаунта.");
+      setDashboardError(readableAuthError(error));
     }
   };
 
@@ -63,6 +98,12 @@ async function setup() {
     show(logoutBtn, !!user);
     setDashboardError("");
     if (user) await loadMetrics();
+  }, error => {
+    show(login, true);
+    show(dashboard, false);
+    show(logoutBtn, false);
+    setLoginError(readableAuthError(error));
+    loginBtn.disabled = false;
   });
 
   async function loadMetrics() {
@@ -71,8 +112,8 @@ async function setup() {
     try {
       const token = await currentUser.getIdTokenResult(true);
       if (token.claims.admin !== true) {
-        setLoginError("У этого аккаунта нет прав администратора. Проверьте назначение прав и войдите снова.");
-        await signOut(auth);
+        setDashboardError("Вход через Google выполнен, но этому аккаунту ещё не выданы права администратора. Не выходите: после назначения прав нажмите «Обновить».");
+        updated.textContent = "Ожидается назначение прав администратора.";
         return;
       }
 
@@ -93,11 +134,14 @@ async function setup() {
       }
       updated.textContent = "Обновлено: " + (metrics.updatedAt?.toDate?.().toLocaleString("ru-RU") ?? "недавно");
     } catch (error) {
-      setDashboardError(error?.message || "Не удалось загрузить статистику. Проверьте подключение и права доступа.");
+      setDashboardError(readableAuthError(error));
     }
   }
 }
 
 setup().catch(error => {
-  setLoginError(error?.message || "Не удалось подключить Firebase.");
+  show(login, true);
+  show(dashboard, false);
+  setLoginError(readableAuthError(error));
+  loginBtn.disabled = false;
 });
