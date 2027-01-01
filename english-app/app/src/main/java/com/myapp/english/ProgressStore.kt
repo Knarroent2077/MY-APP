@@ -24,7 +24,7 @@ class ProgressStore(context:Context) {
     fun reviewed(id:String,knew:Boolean=true){
         val stageKey="stage_"+id
         val oldStage=p.getInt(stageKey,0)
-        val stage=if(knew)(oldStage+1).coerceAtMost(4) else 0
+        val stage=if(knew)(oldStage+1).coerceAtMost(5) else 0
         val days=if(stage==0)1L else listOf(1L,3L,7L,14L,30L)[stage-1]
         val due=System.currentTimeMillis()+days*24L*60L*60L*1000L
         val s=load().reviewed.toMutableSet().apply{add(id)}
