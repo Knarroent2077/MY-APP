@@ -15,9 +15,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'eventType', 'lessonId', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.eventType in ['app_open', 'lesson_completed']
+        && request.resource.data.eventType == 'progress_sync'
         && request.resource.data.createdAt == request.time
-        && (!('lessonId' in request.resource.data) || request.resource.data.lessonId is string);
+        && request.resource.data.completedCount is int
+        && request.resource.data.completedCount >= 0
+        && request.resource.data.completedCount <= 5000;
       allow read: if isAdmin();
       allow update, delete: if false;
     }
