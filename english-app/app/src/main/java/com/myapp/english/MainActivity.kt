@@ -8,6 +8,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
@@ -175,7 +177,7 @@ fun EnglishQuestApp(){
                 }
                 items(ls,key={it.id}){l->
                     val complete=l.id in p.completed
-                    Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp).clickable{open(l)},colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
+                    Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp).animateContentSize().clickable{open(l)},colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
                             Box(Modifier.size(40.dp).background(if(complete)Mint else Color(0xFFEAF2FF),CircleShape),contentAlignment=Alignment.Center){Icon(if(complete)Icons.Rounded.Check else Icons.Rounded.MenuBook,null,tint=Green)}
                             Column(Modifier.weight(1f).padding(start=11.dp)){Text(l.unit,color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold);Text(l.title,color=Ink,fontWeight=FontWeight.Bold);Text("5 заданий • 5 слов",color=Ink.copy(alpha=.55f),fontSize=10.sp)}
@@ -316,7 +318,8 @@ fun EnglishQuestApp(){
             Column(Modifier.weight(1f)){Text(lesson.level+" • "+lesson.unit,color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp);Text(lesson.title,color=Ink,fontWeight=FontWeight.Bold,fontSize=16.sp)}
             Text((index+1).toString()+"/"+lesson.questions.size,color=Ink.copy(alpha=.5f))
         }
-        LinearProgressIndicator(progress={(index+if(checked)1 else 0).toFloat()/lesson.questions.size},Modifier.fillMaxWidth().padding(vertical=14.dp).height(7.dp),color=Green,trackColor=Mint)
+        val lessonProgress by animateFloatAsState(targetValue=(index+if(checked)1 else 0).toFloat()/lesson.questions.size,animationSpec=tween(durationMillis=if(animations)220 else 0),label="lesson-progress")
+        LinearProgressIndicator(progress={lessonProgress},Modifier.fillMaxWidth().padding(vertical=14.dp).height(7.dp),color=Green,trackColor=Mint)
         Text("ВЫБЕРИ ПЕРЕВОД",color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp)
         Text(q.prompt,color=Ink,fontSize=23.sp,fontWeight=FontWeight.ExtraBold,modifier=Modifier.padding(top=15.dp,bottom=15.dp))
         q.options.forEachIndexed{i,opt->
