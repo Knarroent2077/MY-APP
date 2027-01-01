@@ -25,7 +25,7 @@ class ProgressStore(context:Context) {
         val stageKey="stage_"+id
         val oldStage=p.getInt(stageKey,0)
         val stage=if(knew)(oldStage+1).coerceAtMost(5) else 0
-        val days=if(stage==0)1L else listOf(1L,3L,7L,14L,30L)[stage-1]
+        val days=if(stage==0)1L else ReviewScheduler.intervalDays(stage)
         val due=System.currentTimeMillis()+days*24L*60L*60L*1000L
         val s=load().reviewed.toMutableSet().apply{add(id)}
         p.edit().putStringSet("reviewed",s).putInt(stageKey,stage).putLong("due_"+id,due).apply()
