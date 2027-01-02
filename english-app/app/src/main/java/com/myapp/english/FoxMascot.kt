@@ -12,8 +12,8 @@ fun FoxMascot(
     contentScale: ContentScale = ContentScale.Fit
 ) {
     Image(
-        painter = painterResource(id = R.drawable.fox_mascot),
-        contentDescription = "Лисёнок English Quest",
+        painter = painterResource(id = R.drawable.fox_mascot_3d),
+        contentDescription = "Иллюстрированный зимний лисёнок English Quest",
         modifier = modifier,
         contentScale = contentScale
     )
