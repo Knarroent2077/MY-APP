@@ -231,7 +231,7 @@ fun EnglishQuestApp(){
         if(showSentence) {
             Column(Modifier.fillMaxSize()) { TextButton(onClick={showSentence=false}){Text("← Назад к курсу")}; SentenceTrainerScreen() }
         } else if(grammar) LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
-            items(CourseContent.grammar,key={it.title}){g->
+            items(CourseContent.grammar,key={it.title},contentType={"grammar"}){g->
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=5.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                     Column(Modifier.padding(15.dp)){
                         Text(g.level,color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp)
@@ -253,7 +253,7 @@ fun EnglishQuestApp(){
                         LinearProgressIndicator(progress={count.toFloat()/ls.size},Modifier.fillMaxWidth().padding(top=6.dp).height(5.dp),color=Green,trackColor=Mint)
                     }
                 }
-                items(ls,key={it.id}){l->
+                items(ls,key={it.id},contentType={"lesson"}){l->
                     val complete=l.id in p.completed
                     Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp).clickable{open(l)},colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(17.dp)){
                         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
@@ -320,7 +320,7 @@ fun EnglishQuestApp(){
         OutlinedTextField(query,onQuery,Modifier.fillMaxWidth().padding(horizontal=15.dp),placeholder={Text("Найти слово или перевод")},leadingIcon={Icon(Icons.Rounded.Search,null)},singleLine=true)
         Text(list.size.toString()+" слов • "+p.favorites.size+" в избранном",Modifier.padding(15.dp),color=SecondaryText,fontSize=11.sp)
         LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
-            items(list,key={it.id}){w->
+            items(list,key={it.id},contentType={"word"}){w->
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=4.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(15.dp)){
                     Column(Modifier.padding(13.dp)){
                         Row(verticalAlignment=Alignment.CenterVertically){
