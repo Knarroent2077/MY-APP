@@ -3,7 +3,6 @@ package com.myapp.english
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
