@@ -157,7 +157,8 @@ fun EnglishQuestApp(){
                 Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0753A6),Color(0xFF0B68BE),Color(0xFF06458D)))).padding(18.dp)){
                     FoxMascot(Modifier.align(Alignment.TopEnd).size(142.dp))
                     Column(Modifier.fillMaxWidth(.78f)){
-                        Text("ЗИМНЯЯ АНГЛИЙСКАЯ ВСЕЛЕННАЯ",color=Color(0xFFCDE7FF),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)\n                        Text("Английский — шаг за шагом",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,lineHeight=25.sp,modifier=Modifier.padding(top=5.dp))
+                        Text("ЗИМНЯЯ АНГЛИЙСКАЯ ВСЕЛЕННАЯ",color=Color(0xFFCDE7FF),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)
+                        Text("Английский — шаг за шагом",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,lineHeight=25.sp,modifier=Modifier.padding(top=5.dp))
                         Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color(0xFFEAF5FF),fontSize=13.sp,modifier=Modifier.padding(top=8.dp),lineHeight=18.sp)
                         Button(onClick=go,modifier=Modifier.padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White),shape=RoundedCornerShape(30.dp),elevation=ButtonDefaults.buttonElevation(defaultElevation=5.dp)){Text(if(next==null)"Повторить первый урок" else "Продолжить обучение  ›",color=Color(0xFF0753A6),fontWeight=FontWeight.Bold)}
                     }
