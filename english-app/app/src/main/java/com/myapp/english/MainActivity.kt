@@ -356,7 +356,7 @@ fun EnglishQuestApp(){
             }
         }
         else LazyColumn(contentPadding=PaddingValues(bottom=12.dp)){
-            items(list,key={it.id}){w->
+            items(list,key={it.id},contentType={"review-word"}){w->
                 var reveal by remember(w.id){mutableStateOf(false)}
                 Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=5.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){
                     Column(Modifier.padding(14.dp)){
