@@ -1,0 +1,60 @@
+name: Build NEXORA Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "nexora/**"
+      - ".github/workflows/nexora-android.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: nexora/package-lock.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install Capacitor
+        working-directory: nexora
+        run: |
+          npm init -y
+          npm install @capacitor/core@6.2.1 @capacitor/android@6.2.1
+          npm install --save-dev @capacitor/cli@6.2.1
+      - name: Prepare web app and Capacitor config
+        working-directory: nexora
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest icon.svg sw.js www/
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.nexora.daily",
+            "appName": "NEXORA",
+            "webDir": "www",
+            "bundledWebRuntime": false
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: nexora/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-Android-APK
+          path: nexora/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
