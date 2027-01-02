@@ -65,11 +65,7 @@ class MainActivity:ComponentActivity(){
     private fun requestHighRefreshMode(){
         // Request a real supported display mode, not only a nominal refresh-rate hint.
         // Android and the device may still override this request for thermal or power reasons.
-        val modes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            display?.supportedModes?.toList().orEmpty()
-        } else {
-            windowManager.defaultDisplay.supportedModes.toList()
-        }
+        val modes = windowManager.defaultDisplay.supportedModes.toList()
         val preferred = modes
             .filter { it.refreshRate >= 119f }
             .maxByOrNull { it.refreshRate }
