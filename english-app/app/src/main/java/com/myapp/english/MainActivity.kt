@@ -105,14 +105,29 @@ fun EnglishQuestApp(){
 }
 
 @Composable private fun WinterBackdrop(page:String){
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF064B98),Color(0xFF4E9DE0),Color(0xFFDCEEFF),Color(0xFFEAF5FF))))){
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF06458F),Color(0xFF176FC0),Color(0xFF78B8EB),Color(0xFFDCEEFF),Color(0xFFF0F8FF))))){
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()){
-            val points=listOf(.04f to .08f,.16f to .18f,.31f to .06f,.48f to .14f,.67f to .07f,.87f to .18f,.96f to .06f,.08f to .37f,.22f to .48f,.77f to .39f,.93f to .51f,.05f to .68f,.18f to .81f,.82f to .72f,.96f to .87f)
+            val points=listOf(.04f to .08f,.16f to .18f,.31f to .06f,.48f to .14f,.67f to .07f,.87f to .18f,.96f to .06f,.08f to .37f,.22f to .48f,.77f to .39f,.93f to .51f,.05f to .68f,.18f to .81f,.82f to .72f,.96f to .87f,.38f to .29f,.62f to .57f,.72f to .91f)
             points.forEachIndexed{i,p->
-                val x=size.width*p.first;val y=size.height*p.second;val radius=if(i%3==0)4.dp.toPx() else 2.dp.toPx()
-                drawCircle(Color.White.copy(alpha=.75f),radius,Offset(x,y))
-                if(i%2==0){drawLine(Color.White.copy(alpha=.55f),Offset(x-radius*2,y),Offset(x+radius*2,y),strokeWidth=1.dp.toPx());drawLine(Color.White.copy(alpha=.55f),Offset(x,y-radius*2),Offset(x,y+radius*2),strokeWidth=1.dp.toPx())}
+                val x=size.width*p.first;val y=size.height*p.second
+                val radius=if(i%3==0)3.5.dp.toPx() else 1.8.dp.toPx()
+                val snow=Color.White.copy(alpha=if(i%2==0).78f else .5f)
+                drawCircle(snow,radius,Offset(x,y))
+                if(i%3==0){
+                    for(arm in 0 until 6){
+                        val a=Math.toRadians(arm*60.0)
+                        val dx=kotlin.math.cos(a).toFloat();val dy=kotlin.math.sin(a).toFloat()
+                        drawLine(snow,Offset(x-dx*radius*3,y-dy*radius*3),Offset(x+dx*radius*3,y+dy*radius*3),strokeWidth=1.dp.toPx())
+                        val bx=x+dx*radius*1.7f;val by=y+dy*radius*1.7f
+                        for(side in listOf(-1f,1f)){
+                            val ba=a+side*Math.toRadians(38.0)
+                            drawLine(snow,Offset(bx,by),Offset(bx-kotlin.math.cos(ba).toFloat()*radius*1.5f,by-kotlin.math.sin(ba).toFloat()*radius*1.5f),strokeWidth=.8.dp.toPx())
+                        }
+                    }
+                }
             }
+            drawCircle(Color.White.copy(alpha=.08f),size.width*.42f,Offset(size.width*.85f,size.height*.12f))
+            drawCircle(Color(0xFFB7DCFF).copy(alpha=.12f),size.width*.3f,Offset(size.width*.08f,size.height*.63f))
         }
         Text("❄️",Modifier.align(Alignment.TopStart).padding(start=10.dp,top=8.dp),fontSize=25.sp,color=Color.White)
         Text("✦  ❄  ✦",Modifier.align(Alignment.TopEnd).padding(end=12.dp,top=12.dp),fontSize=18.sp,color=Color.White)
@@ -128,7 +143,7 @@ fun EnglishQuestApp(){
     }
 }
 @Composable private fun Metric(v:String,l:String,c:Color,m:Modifier=Modifier){
-    Card(m,border=BorderStroke(2.dp,Color.White.copy(alpha=.96f)),shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=c),elevation=CardDefaults.cardElevation(defaultElevation=5.dp)){
+    Card(m,border=BorderStroke(2.dp,Color.White.copy(alpha=.96f)),shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=c),elevation=CardDefaults.cardElevation(defaultElevation=7.dp)){
         Column(Modifier.padding(12.dp)){Text(v,color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(l,color=Ink.copy(alpha=.65f),fontSize=10.sp)}
     }
 }
@@ -138,12 +153,12 @@ fun EnglishQuestApp(){
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=14.dp)){
         item{Header("Зимняя английская вселенная","Привет, "+p.name+"!","🦊🎅")}
         item{
-            Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF0753A6)),border=BorderStroke(3.dp,Color(0xFFBFE2FF))){
+            Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF0753A6)),border=BorderStroke(3.dp,Color(0xFFBFE2FF)),elevation=CardDefaults.cardElevation(defaultElevation=9.dp)){
                 Box(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF0753A6),Color(0xFF0B68BE),Color(0xFF06458D)))).padding(18.dp)){
                     FoxMascot(Modifier.align(Alignment.TopEnd).size(142.dp))
                     Column(Modifier.fillMaxWidth(.78f)){
-                        Text("❄ Английский — шаг за шагом",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,lineHeight=25.sp)
-                        Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color.White,fontSize=13.sp,modifier=Modifier.padding(top=8.dp),lineHeight=18.sp)
+                        Text("ЗИМНЯЯ АНГЛИЙСКАЯ ВСЕЛЕННАЯ",color=Color(0xFFCDE7FF),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)\n                        Text("Английский — шаг за шагом",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,lineHeight=25.sp,modifier=Modifier.padding(top=5.dp))
+                        Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color(0xFFEAF5FF),fontSize=13.sp,modifier=Modifier.padding(top=8.dp),lineHeight=18.sp)
                         Button(onClick=go,modifier=Modifier.padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White),shape=RoundedCornerShape(30.dp),elevation=ButtonDefaults.buttonElevation(defaultElevation=5.dp)){Text(if(next==null)"Повторить первый урок" else "Продолжить обучение  ›",color=Color(0xFF0753A6),fontWeight=FontWeight.Bold)}
                     }
                 }
@@ -332,7 +347,7 @@ fun EnglishQuestApp(){
     var name by remember(p.name){mutableStateOf(p.name)}
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=15.dp)){
         item{Header("Твои результаты","Профиль","🦊",back)}
-        item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){FoxMascot(Modifier.size(176.dp));Text("Твой зимний помощник",color=Ink,fontWeight=FontWeight.Bold,fontSize=20.sp);Text("Учись каждый день вместе с лисёнком!",color=Ink.copy(alpha=.6f),fontSize=12.sp)}}}
+        item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(22.dp),elevation=CardDefaults.cardElevation(defaultElevation=6.dp)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){FoxMascot(Modifier.size(176.dp));Text("Твой зимний помощник",color=Ink,fontWeight=FontWeight.Bold,fontSize=20.sp);Text("Учись каждый день вместе с лисёнком!",color=Ink.copy(alpha=.6f),fontSize=12.sp)}}}
         item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=8.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(20.dp)){Column(Modifier.padding(16.dp)){Text("Твой никнейм",color=Ink,fontWeight=FontWeight.Bold);OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),singleLine=true);Button(onClick={save(name)},Modifier.fillMaxWidth().padding(top=8.dp)){Text("Сохранить никнейм")}}}}
         item{Row(Modifier.fillMaxWidth().padding(15.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)){Metric("⭐ "+p.xp,"опыта",Mint,Modifier.weight(1f));Metric("📘 "+p.completed.size,"уроков",Peach,Modifier.weight(1f));Metric("❤️ "+p.favorites.size,"избранное",Color(0xFFFFE6EC),Modifier.weight(1f))}}
         item{Card(Modifier.fillMaxWidth().padding(horizontal=15.dp),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){Column(Modifier.padding(15.dp)){Text("Достижения",color=Ink,fontWeight=FontWeight.Bold,fontSize=17.sp);BadgeRow("🌱","Первый урок",p.completed.isNotEmpty());BadgeRow("📖","10 уроков",p.completed.size>=10);BadgeRow("❤️","10 слов в избранном",p.favorites.size>=10);BadgeRow("🚀","500 XP",p.xp>=500)}}}
