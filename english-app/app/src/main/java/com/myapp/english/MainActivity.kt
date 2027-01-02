@@ -18,6 +18,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -128,7 +129,7 @@ fun EnglishQuestApp(){
     }
 }
 @Composable private fun Metric(v:String,l:String,c:Color,m:Modifier=Modifier){
-    Card(m,shape=RoundedCornerShape(17.dp),colors=CardDefaults.cardColors(containerColor=c)){
+    Card(m,border=BorderStroke(2.dp,Color.White.copy(alpha=.92f)),shape=RoundedCornerShape(17.dp),colors=CardDefaults.cardColors(containerColor=c)){
         Column(Modifier.padding(12.dp)){Text(v,color=Ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp);Text(l,color=Ink.copy(alpha=.65f),fontSize=10.sp)}
     }
 }
@@ -138,9 +139,9 @@ fun EnglishQuestApp(){
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(bottom=14.dp)){
         item{Header("Зимняя английская вселенная","Привет, "+p.name+"!","🦊🎅")}
         item{
-            Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF0753A6))){
+            Card(Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(25.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF0753A6)),border=BorderStroke(3.dp,Color(0xFFBFE2FF))){
                 Column(Modifier.padding(20.dp)){
-                    Text("❄️ Английский — шаг за шагом 🦊",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.Bold)
+                    Text("❄️ Английский — шаг за шагом 🦊",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
                     Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color.White,fontSize=13.sp,modifier=Modifier.padding(top=7.dp))
                     Button(onClick=go,modifier=Modifier.padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White)){Text(if(next==null)"Повторить первый урок" else "Продолжить обучение",color=Green)}
                 }
