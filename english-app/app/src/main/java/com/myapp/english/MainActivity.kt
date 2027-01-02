@@ -3,6 +3,7 @@ package com.myapp.english
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -48,7 +49,16 @@ private val WinterBlue=Color(0xFF0753A6)
 private val SnowLine=Color(0xFFB9D9FF)
 
 class MainActivity:ComponentActivity(){
-    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{EnglishQuestApp()}}
+    override fun onCreate(savedInstanceState:Bundle?){
+        super.onCreate(savedInstanceState)
+        // Request the panel's high refresh mode when the device supports it.
+        window.attributes = window.attributes.apply { preferredRefreshRate = 120f }
+        setContent { EnglishQuestApp() }
+    }
+    override fun onResume(){
+        super.onResume()
+        window.attributes = window.attributes.apply { preferredRefreshRate = 120f }
+    }
 }
 private enum class Tab(val label:String){HOME("Главная"),LEARN("Обучение"),DICT("Словарь"),REVIEW("Повторение"),PROFILE("Профиль")}
 
@@ -146,9 +156,9 @@ fun EnglishQuestApp(){
                         Row(verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                             Column(Modifier.weight(1f)){
                                 Text("ЗИМНЯЯ АНГЛИЙСКАЯ ВСЕЛЕННАЯ",color=Color(0xFFD8ECFF),fontSize=9.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=1.1.sp)
-                                Text("Английский — шаг за шагом",color=Color.White,fontSize=21.sp,fontWeight=FontWeight.ExtraBold,lineHeight=25.sp,modifier=Modifier.padding(top=5.dp))
+                                Text("Английский — шаг за шагом",color=Color.White,fontSize=19.sp,fontWeight=FontWeight.ExtraBold,lineHeight=23.sp,modifier=Modifier.padding(top=5.dp))
                             }
-                            FoxMascot(Modifier.size(104.dp))
+                            FoxMascot(Modifier.size(78.dp))
                         }
                         Text("Буквы, звуки, чтение, слова, грамматика и предложения — с самого нуля.",color=Color(0xFFF2F8FF),fontSize=13.sp,modifier=Modifier.padding(top=8.dp),lineHeight=18.sp)
                         Button(onClick=go,modifier=Modifier.fillMaxWidth().padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color.White),shape=RoundedCornerShape(30.dp),elevation=ButtonDefaults.buttonElevation(defaultElevation=4.dp)){Text(if(next==null)"Повторить первый урок" else "Продолжить обучение  ›",color=Color(0xFF06458F),fontWeight=FontWeight.Bold)}
@@ -205,7 +215,7 @@ fun EnglishQuestApp(){
                         Text(g.rule,color=Ink,fontSize=12.sp,modifier=Modifier.padding(top=6.dp))
                         Text("Формула: "+g.formula,color=Green,fontWeight=FontWeight.SemiBold,fontSize=12.sp,modifier=Modifier.padding(top=7.dp))
                         g.examples.forEach{Text("• "+it.first+" — "+it.second,color=Ink,fontSize=12.sp,modifier=Modifier.padding(top=4.dp))}
-                        Text("Важно: "+g.mistake,color=Color(0xFFB36B35),fontSize=11.sp,modifier=Modifier.padding(top=7.dp))
+                        Text("Важно: "+g.mistake,color=Color(0xFF85430F),fontSize=11.sp,modifier=Modifier.padding(top=7.dp))
                     }
                 }
             }
