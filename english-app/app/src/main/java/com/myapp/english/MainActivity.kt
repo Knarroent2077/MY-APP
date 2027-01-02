@@ -387,11 +387,15 @@ fun EnglishQuestApp(){
         }
         val lessonProgress by animateFloatAsState(targetValue=(index+if(checked)1 else 0).toFloat()/lesson.questions.size,animationSpec=tween(durationMillis=if(animations)220 else 0),label="lesson-progress")
         LinearProgressIndicator(progress={lessonProgress},Modifier.fillMaxWidth().padding(vertical=14.dp).height(7.dp),color=Green,trackColor=Mint)
-        Text("ВЫБЕРИ ПЕРЕВОД",color=Green,fontWeight=FontWeight.Bold,fontSize=10.sp)
-        Text(q.prompt,color=Ink,fontSize=23.sp,fontWeight=FontWeight.ExtraBold,modifier=Modifier.padding(top=15.dp,bottom=15.dp))
+        Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(22.dp),border=BorderStroke(2.dp,Color(0xFFB9D9FF)),elevation=CardDefaults.cardElevation(defaultElevation=6.dp)){
+            Column(Modifier.padding(17.dp)){
+                Text("❄  ВЫБЕРИ ПЕРЕВОД",color=Green,fontWeight=FontWeight.ExtraBold,fontSize=10.sp,letterSpacing=1.sp)
+                Text(q.prompt,color=Ink,fontSize=23.sp,fontWeight=FontWeight.ExtraBold,modifier=Modifier.padding(top=12.dp))
+            }
+        }
         q.options.forEachIndexed{i,opt->
             val bg=when{checked&&i==q.answer->Mint;checked&&i==selected->Color(0xFFFFE6E6);selected==i->Color(0xFFE6F0FF);else->Color.White}
-            Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable(enabled=!checked){selected=i},colors=CardDefaults.cardColors(containerColor=bg),shape=RoundedCornerShape(15.dp)){
+            Card(Modifier.fillMaxWidth().padding(vertical=5.dp).clickable(enabled=!checked){selected=i},colors=CardDefaults.cardColors(containerColor=bg),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFD8E9FC)),elevation=CardDefaults.cardElevation(defaultElevation=3.dp)){
                 Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically){Text("ABC"[i].toString(),color=Green,fontWeight=FontWeight.Bold);Text(opt,Modifier.padding(start=13.dp),color=Ink,fontWeight=FontWeight.SemiBold);Spacer(Modifier.weight(1f));if(checked&&i==q.answer)Icon(Icons.Rounded.CheckCircle,null,tint=Green)}
             }
         }
