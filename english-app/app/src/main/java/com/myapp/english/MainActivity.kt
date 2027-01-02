@@ -13,6 +13,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -125,7 +128,7 @@ fun EnglishQuestApp(){
 @Composable private fun Header(k:String,t:String,e:String,onBack:(()->Unit)?=null){
     Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=15.dp)){
         Text(k.uppercase(),color=Green,fontSize=10.sp,fontWeight=FontWeight.Bold,letterSpacing=1.3.sp)
-        Row(verticalAlignment=Alignment.CenterVertically){if(onBack!=null) IconButton(onClick=onBack){Icon(Icons.Rounded.ArrowBack,"Назад",tint=Ink)};Text(t,Modifier.weight(1f),color=Ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold);Text(e,fontSize=29.sp)}
+        Row(verticalAlignment=Alignment.CenterVertically){if(onBack!=null) IconButton(onClick=onBack){Icon(Icons.Rounded.ArrowBack,"Назад",tint=Ink)};Text(t,Modifier.weight(1f),color=Ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold);Image(painterResource(R.drawable.fox_mascot),contentDescription="Лиса English Quest",modifier=Modifier.size(58.dp),contentScale=ContentScale.Fit)}
     }
 }
 @Composable private fun Metric(v:String,l:String,c:Color,m:Modifier=Modifier){
