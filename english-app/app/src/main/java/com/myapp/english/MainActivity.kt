@@ -1,6 +1,8 @@
 package com.myapp.english
 
 import android.os.Bundle
+import android.os.Build
+import android.view.Display
 import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -50,13 +52,40 @@ private val SnowLine=Color(0xFFB9D9FF)
 class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
-        // Request the panel's high refresh mode when the device supports it.
-        window.attributes = window.attributes.apply { preferredRefreshRate = 120f }
+        requestHighRefreshMode()
         setContent { EnglishQuestApp() }
     }
+
     override fun onResume(){
         super.onResume()
-        window.attributes = window.attributes.apply { preferredRefreshRate = 120f }
+        requestHighRefreshMode()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestHighRefreshMode(){
+        // Request a real supported display mode, not only a nominal refresh-rate hint.
+        // Android and the device may still override this request for thermal or power reasons.
+        val modes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            display?.supportedModes?.toList().orEmpty()
+        } else {
+            windowManager.defaultDisplay.supportedModes.toList()
+        }
+        val preferred = modes
+            .filter { it.refreshRate >= 119f }
+            .maxByOrNull { it.refreshRate }
+            ?: modes.maxByOrNull { it.refreshRate }
+
+        val attributes = window.attributes
+        if (preferred != null) {
+            attributes.preferredRefreshRate = preferred.refreshRate
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                attributes.preferredDisplayModeId = preferred.modeId
+            }
+        } else {
+            // Keep the 120 Hz hint for devices that do not expose display modes.
+            attributes.preferredRefreshRate = 120f
+        }
+        window.attributes = attributes
     }
 }
 private enum class Tab(val label:String){HOME("Главная"),LEARN("Обучение"),DICT("Словарь"),REVIEW("Повторение"),PROFILE("Профиль")}
